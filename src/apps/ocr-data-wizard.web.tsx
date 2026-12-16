@@ -1,0 +1,4 @@
+import { StyleSheet, Text, View } from 'react-native';
+import type { AppLanguage, AppId } from './catalog';
+export function OcrDataWizardApp({ language }: { language: AppLanguage; experimentalTextEngine: boolean; openApp: (id: AppId) => void }) { return <View style={styles.root}><Text style={styles.title}>OCR DATA WIZARD</Text><Text style={styles.copy}>{language === 'es' ? 'La extracción local de documentos e imágenes está disponible en la development build nativa.' : 'Local document and image extraction is available in the native development build.'}</Text></View>; }
+const styles = StyleSheet.create({ root: { flex: 1, padding: 20, gap: 12, backgroundColor: '#c0c0c0' }, title: { color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 18 }, copy: { color: '#111', fontFamily: 'MSW98UI', fontSize: 12 } });

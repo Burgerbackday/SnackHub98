@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conferencia Qwen 98</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="desktop">
+      <section class="window main-window">
+        <header class="titlebar"><span>▣ Conferencia Qwen 98</span><div class="controls"><button>_</button><button>□</button><button>×</button></div></header>
+        <nav class="menubar">Archivo&nbsp;&nbsp; Editar&nbsp;&nbsp; Experimento&nbsp;&nbsp; Ayuda</nav>
+        <div class="content">
+          <section class="workspace">
+            <section class="magi-board" aria-label="Conferencia de tres agentes">
+              <div class="board-heading"><span>MICROSOFT DECISION COUNCIL 1.0</span><strong id="consensus-indicator">EN ESPERA</strong></div>
+              <div id="participants" class="participants"></div>
+            </section>
+
+            <section class="lower-console">
+              <section class="setup panel">
+                <h2>Entrada de conferencia</h2>
+                <div class="form-grid">
+                  <label class="model-field">Modelo<input id="model" value="qwen3-vl:2b" /></label>
+                  <label class="scenario-field">Situación<textarea id="scenario" rows="5">El equipo sólo puede implementar una función esta semana. Debe elegir entre modo offline, recordatorios o exportación de datos.</textarea></label>
+                  <label>Opciones (una por línea)<textarea id="options" rows="4">Modo offline
+Recordatorios
+Exportación de datos</textarea></label>
+                  <fieldset>
+                    <legend>Estado obligatorio</legend>
+                    <label>Hechos que no pueden cambiar<textarea id="facts" rows="4">Sólo hay una semana.
+Sólo se puede elegir una función.
+La decisión debe beneficiar al Snack Hub.</textarea></label>
+                  </fieldset>
+                </div>
+                <div class="actions"><button id="run" class="primary">▶ Ejecutar una ronda</button><button id="clear">Limpiar conferencia</button><p id="status" class="status">Comprobando Ollama…</p></div>
+              </section>
+
+              <section class="decision panel">
+                <h2>Acta de decisión</h2>
+                <div id="decision" class="empty">Ejecuta una ronda para comparar las tres opiniones.</div>
+              </section>
+            </section>
+
+            <details class="debug panel">
+              <summary>Registro técnico</summary>
+              <pre id="debug">Sin actividad.</pre>
+            </details>
+          </section>
+        </div>
+        <footer class="statusbar"><span>Una instancia · tres personajes</span><span id="round">Ronda 0</span></footer>
+      </section>
+      <footer class="taskbar"><button class="start">▣ Inicio</button><button class="task">▣ Conferencia Qwen 98</button><span class="clock" id="clock"></span></footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

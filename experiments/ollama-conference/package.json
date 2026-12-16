@@ -1,0 +1,15 @@
+{
+  "name": "snack-hub-ollama-conference",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:lan": "HOST=0.0.0.0 node server.mjs",
+    "start:qwen9b": "HOST=0.0.0.0 OLLAMA_MODEL=qwen3.5:9b OLLAMA_THINKING=false node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

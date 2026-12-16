@@ -1,0 +1,10 @@
+{
+  "name": "winamp-audio-engine",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  }
+}

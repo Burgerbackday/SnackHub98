@@ -1,0 +1,10 @@
+{
+  "name": "eventkit-calendar",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  }
+}

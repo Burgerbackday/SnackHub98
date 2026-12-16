@@ -1,0 +1,72 @@
+name: SnackHubWatch
+options:
+  bundleIdPrefix: com.backday
+  deploymentTarget:
+    watchOS: "10.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: UC26XHZ92K
+    SWIFT_VERSION: 6.0
+    CODE_SIGN_STYLE: Automatic
+targets:
+  SnackHubWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Sources
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
+      - path: Resources/Fonts
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/main.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/cbuttons.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/playpaus.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/titlebar.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/posbar.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/volume.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/balance.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/monoster.png
+        buildPhase: resources
+      - path: ../assets/images/winamp-base/numbers.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/winamp.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/files/computer.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/mini-gpt.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/ms-dos.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/clock.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/calculator.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/notepad.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/media-player.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/conference.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/control-panel.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/start.png
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.backday.snack-hub.watchapp
+        PRODUCT_NAME: Snack Hub 98
+        INFOPLIST_FILE: Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SKIP_INSTALL: false
+        TARGETED_DEVICE_FAMILY: 4
+    scheme:
+      testTargets: []
+
