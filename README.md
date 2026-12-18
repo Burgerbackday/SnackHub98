@@ -1,12 +1,16 @@
-# Snack Hub 98
+# Panes98 Plus!
 
-A mobile Windows 98–inspired desktop environment built with **Expo (SDK 57)** and **React Native (0.86)**. Snack Hub combines a multi-window 90s desktop shell with **on-device vision and language models (`llama.rn`)**, external **LAN / Ollama** inference, custom Swift/Metal iOS modules, and an Apple Watch companion.
+> Full modern edition of the Panes98 family.
+
+**Panes98 Plus!** is a mobile Windows 98–inspired desktop environment built with **Expo (SDK 57)** and **React Native (0.86)**. It combines a multi-window 90s desktop shell with **on-device vision and language models (`llama.rn`)**, LAN/Ollama inference, native Swift/Metal modules, media and vehicle suites, and an Apple Watch companion.
+
+Its companion legacy edition, **Panes98 FS**, is a native Swift/UIKit backport for iOS 12 and devices such as the iPhone 5s. Plus! can advertise and lend its local LLM engine over the local network, allowing FS to use AI features without loading a model into its limited memory.
 
 ---
 
 ## AI Engine Architecture
 
-Every LLM-powered application in Snack Hub can run **completely offline on iOS** or connect to an external **LAN / Ollama** server:
+Every LLM-powered application in Panes98 Plus! can run **completely offline on iOS** or connect to an external **LAN / Ollama** server:
 - **Standard & Vision Engine**: `Qwen3-VL 2B` (multimodal text + image understanding via `llama.rn`).
 - **Experimental Text Engine**: `Qwen2.5 3B` (optional text-only engine toggled in **Control Panel → System**).
 - **LAN / Remote Mode**: Configured via **Control Panel → AI Engine Wizard** or **Network Neighborhood**, routing requests to a Mac/PC wrapper or Ollama instance on your local network.
@@ -42,7 +46,7 @@ A classic DOS shell supporting virtual `C:\` file commands (`DIR`, `CD`, `TYPE`,
 ## Media & Vehicle Suites
 
 ### Winamp Classic 2.91 (`winamp`)
-A faithful multi-window Winamp implementation with dockable **Main**, **10-Band Equalizer**, and **Playlist** windows. Driven by a native `AVAudioEngine` + `AVAudioUnitEQ` module (`WinampAudioEngine`), it supports installing `.wsz` skins from My Computer and remote playback control from **SnackHubWatch** on Apple Watch.
+A faithful multi-window Winamp implementation with dockable **Main**, **10-Band Equalizer**, and **Playlist** windows. Driven by a native `AVAudioEngine` + `AVAudioUnitEQ` module (`WinampAudioEngine`), it supports installing `.wsz` skins from My Computer and remote playback control from the `SnackHubWatch` internal target on Apple Watch.
 
 ### Windows Media Player (`music`)
 Plays local audio files from the virtual `C:\` drive, integrates with **Apple Music** playback controls through the native `AppleMusicRemote` module, and pairs with classic **Media Visualizers** (`visualizers`).
@@ -69,10 +73,19 @@ Located under [`modules/`](./modules) and [`SnackHubWatch/`](./SnackHubWatch):
 - `retro-camera-processor` — CoreImage & Metal (`VHSEffect.metal`) vintage/VHS photo and video processor.
 - `winamp-audio-engine` — `AVAudioEngine` + 10-band `AVAudioUnitEQ` audio playback.
 - `apple-music-remote` — `MediaPlayer` integration for Apple Music control.
-- `apple-watch-bridge` — `WatchConnectivity` bridge for `SnackHubWatch`.
+- `apple-watch-bridge` — `WatchConnectivity` bridge for the internal `SnackHubWatch` target.
 - `apple-lan-discovery` — Bonjour (`NetServiceBrowser`) and local IP discovery.
 - `device-telemetry` — Thermal state, CPU, memory, uptime, and low-power mode telemetry.
 - `eventkit-calendar` — Native iOS Calendar integration.
+
+---
+
+## Panes98 FS — iOS 12 Backport
+
+Alongside Panes98 Plus!, **Panes98 FS** is a lightweight native **Swift + UIKit** backport targeting **iOS 12.0 (`arm64`)** for legacy devices such as the **iPhone 5s** (1 GB RAM, 4" landscape display).
+
+- **Shared Core Experience**: It preserves the Windows 98 desktop shell, multi-window/tab manager, Start Menu, Taskbar, Notepad, and the sandboxed virtual `C:\` filesystem (`Documents/Win98C` with Recycle Bin) without modern React Native or iOS 15+/16.4+ dependencies.
+- **Lending the LLM Engine to Older Hardware**: Because 1 GB RAM devices cannot run `llama.rn` locally, **Panes98 Plus!** advertises its engine through Bonjour and completes a lightweight handshake with FS. The backport sends text prompts over the LAN while inference and model memory remain on the Plus! device.
 
 ---
 
@@ -103,4 +116,4 @@ npx expo prebuild --platform ios
 npx expo run:ios
 ```
 
-Or open `ios/SnackHub.xcworkspace` in Xcode, set your Team in **Signing & Capabilities**, build to your device, and run `npx expo start --dev-client`.
+Or open the unchanged internal workspace `ios/SnackHub.xcworkspace` in Xcode, set your Team in **Signing & Capabilities**, build to your device, and run `npx expo start --dev-client`.

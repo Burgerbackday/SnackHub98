@@ -202,7 +202,7 @@ export function SolitaireApp({ language, onClose }: { language: AppLanguage; onC
       ] },
       { id: 'help', label: es ? 'Ayuda' : 'Help', items: [
         { label: es ? 'Cómo jugar' : 'How to play', onPress: () => setMessage(es ? 'Alterna colores y ordena en descenso. Lleva cada palo del As al Rey.' : 'Alternate colors in descending order. Build each suit from Ace to King.') },
-        { label: es ? 'Acerca de Solitario' : 'About Solitaire', onPress: () => setMessage(es ? 'Solitario para Snack Hub 98.' : 'Solitaire for Snack Hub 98.') },
+        { label: es ? 'Acerca de Solitario' : 'About Solitaire', onPress: () => setMessage(es ? 'Solitario para Panes98 Plus!.' : 'Solitaire for Panes98 Plus!.') },
       ] },
     ]} />
     <ScrollView style={styles.verticalScroll} contentContainerStyle={styles.verticalContent} showsVerticalScrollIndicator persistentScrollbar nestedScrollEnabled>

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Snack Hub</string>
+	<string>Panes98 Plus!</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -52,7 +52,7 @@
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Snack Hub uses your media library only to control the song already playing in Apple Music from Windows Media Player.</string>
+	<string>Panes98 Plus! uses your media library only to control the song already playing in Apple Music from Windows Media Player.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_expo._tcp</string>
@@ -65,21 +65,21 @@
 		<string>_apple-mobdev2._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Snack Hub uses Calendar access to show, add and remove events in Date/Time Properties.</string>
+	<string>Panes98 Plus! uses Calendar access to show, add and remove events in Date/Time Properties.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Snack Hub uses Calendar access to show, add and remove events in Date/Time Properties.</string>
+	<string>Panes98 Plus! uses Calendar access to show, add and remove events in Date/Time Properties.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Snack Hub uses the camera for VidCap captures and to scan refuel receipts and odometers.</string>
+	<string>Panes98 Plus! uses the camera for VidCap captures and to scan refuel receipts and odometers.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Snack Hub discovers Apple devices, shared hosts and local AI services on your network.</string>
+	<string>Panes98 Plus! discovers Apple devices, shared hosts and local AI services on your network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Snack Hub uses location while open to measure trips and show local weather.</string>
+	<string>Panes98 Plus! uses location while open to measure trips and show local weather.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Snack Hub uses the microphone for VidCap videos and the Windows 98 Sound Recorder.</string>
+	<string>Panes98 Plus! uses the microphone for VidCap videos and the Windows 98 Sound Recorder.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Snack Hub uses motion sensors to estimate road bumps and vehicle incline.</string>
+	<string>Panes98 Plus! uses motion sensors to estimate road bumps and vehicle incline.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Snack Hub uses selected photos for vehicles, refuel receipts and odometers.</string>
+	<string>Panes98 Plus! uses selected photos for vehicles, refuel receipts and odometers.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

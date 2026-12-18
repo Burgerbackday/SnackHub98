@@ -30,7 +30,7 @@ function ensureDosDrive() {
   const recycled = new Directory(dosRoot, 'Recycled');
   if (!recycled.exists) recycled.create({ intermediates: true, idempotent: true });
   const welcome = new File(dosRoot, 'welcome.txt');
-  if (!welcome.exists) { welcome.create(); welcome.write('Welcome to Snack Hub 98!\n\nThis C: drive belongs to your app. Create folders, import files and explore safely.'); }
+  if (!welcome.exists) { welcome.create(); welcome.write('Welcome to Panes98 Plus!\n\nThis C: drive belongs to your app. Create folders, import files and explore safely.'); }
   return dosRoot;
 }
 
@@ -189,7 +189,7 @@ export function TerminalApp({ language, experimentalTextEngine, openApp }: { lan
         else append({ text: es ? 'El sistema no puede encontrar la ruta especificada.' : 'The system cannot find the path specified.', tone: 'error' });
       }
     }
-    else if (command === 'ver') append({ text: 'Windows 98 [Version 4.10.1998] · Snack Hub edition' });
+    else if (command === 'ver') append({ text: 'Panes98 Plus! [Version 4.10.1998]' });
     else if (command === 'date') append({ text: `${es ? 'Fecha actual' : 'Current date'}: 10-27-1998` });
     else if (command === 'time') append({ text: `${es ? 'Hora actual' : 'Current time'}: ${new Date().toLocaleTimeString()}` });
     else if (command === 'echo') {

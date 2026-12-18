@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { IOS_KEYBOARD_ACCESSORY_ID } from '../lib/keyboard';
 import { ProxyTextInput } from '../lib/keyboard-proxy';
 import { getLanEndpoint, setLanEndpoint } from '../lib/network-config';
-import { cancelAppleLanScans, getAppleLanLocalAddresses, scanAppleLan, type AppleLanService } from 'apple-lan-discovery';
+import { cancelAppleLanScans, getAppleLanLocalAddresses, getSnackHubHostState, scanAppleLan, subscribeSnackHubHostState, type AppleLanService, type SnackHubHostState } from 'apple-lan-discovery';
 import type { AppId, AppLanguage } from './catalog';
 
 const networkIcon = require('../../assets/icons/win98/network-neighborhood.png');
@@ -35,18 +35,21 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
   const [scanning, setScanning] = useState(false);
   const [message, setMessage] = useState(es ? 'Red local lista.' : 'Local network ready.');
   const [services, setServices] = useState<Service[]>([
-    { id: 'wrapper', name: 'Snack Hub AI Wrapper', address: `http://${startingHost}:4174`, state: 'unchecked', detail: es ? 'Sin comprobar' : 'Not checked' },
+    { id: 'wrapper', name: 'Panes98 AI Wrapper', address: `http://${startingHost}:4174`, state: 'unchecked', detail: es ? 'Sin comprobar' : 'Not checked' },
     { id: 'ollama', name: 'Ollama', address: `http://${startingHost}:11434`, state: 'unchecked', detail: es ? 'Sin comprobar' : 'Not checked' },
     { id: 'metro', name: 'Expo Metro', address: `http://${startingHost}:${inferredMetroPort}`, state: 'unchecked', detail: es ? 'Sin comprobar' : 'Not checked' },
   ]);
   const [appleServices, setAppleServices] = useState<AppleLanService[]>([]);
   const [localAddresses] = useState<string[]>(() => Platform.OS === 'ios' ? getAppleLanLocalAddresses() : []);
+  const [sharedHost, setSharedHost] = useState<SnackHubHostState>(() => getSnackHubHostState());
   const mounted = useRef(true);
 
   useEffect(() => {
+    const hostSubscription = subscribeSnackHubHostState(setSharedHost);
     return () => {
       mounted.current = false;
       cancelAppleLanScans();
+      hostSubscription?.remove();
     };
   }, []);
 
@@ -55,7 +58,7 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
     if (!clean) return;
     setHost(clean); setScanning(true); setMessage(es ? `Buscando servicios en ${clean}…` : `Looking for services on ${clean}…`);
     const checking: Service[] = [
-      { id: 'wrapper', name: 'Snack Hub AI Wrapper', address: `http://${clean}:4174`, state: 'checking', detail: es ? 'Comprobando…' : 'Checking…' },
+      { id: 'wrapper', name: 'Panes98 AI Wrapper', address: `http://${clean}:4174`, state: 'checking', detail: es ? 'Comprobando…' : 'Checking…' },
       { id: 'ollama', name: 'Ollama', address: `http://${clean}:11434`, state: 'checking', detail: es ? 'Comprobando…' : 'Checking…' },
       { id: 'metro', name: 'Expo Metro', address: `http://${clean}:${inferredMetroPort}`, state: 'checking', detail: es ? 'Comprobando…' : 'Checking…' },
     ];
@@ -78,7 +81,8 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
   };
 
   const localResources: Resource[] = [
-    { id: 'local-drive', name: 'Snack Hub (C:)', type: es ? 'Unidad compartida local' : 'Local shared drive', state: 'online', detail: 'C:\\', action: () => openApp('files') },
+    { id: 'local-llm', name: 'Panes98 Plus! Local LLM', type: es ? 'Motor IA compartido' : 'Shared AI engine', state: sharedHost.running ? 'online' : 'offline', detail: sharedHost.running ? `${sharedHost.model ?? 'Local LLM'} · Bonjour · ${sharedHost.port ?? 0}` : (es ? 'Servicio detenido' : 'Service stopped') },
+    { id: 'local-drive', name: 'Panes98 Plus! (C:)', type: es ? 'Unidad compartida local' : 'Local shared drive', state: 'online', detail: 'C:\\', action: () => openApp('files') },
     { id: 'local-projects', name: 'MiniWeb Projects', type: es ? 'Proyectos web' : 'Web projects', state: 'online', detail: 'C:\\MiniWeb', action: () => openApp('web-studio') },
     { id: 'local-terminal', name: 'Remote Command Prompt', type: es ? 'Consola local' : 'Local console', state: 'online', detail: 'MS-DOS', action: () => openApp('terminal') },
   ];
@@ -90,10 +94,10 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
       return {
         id: `bonjour:${service.id}`,
         name: service.name || endpointHost || (es ? 'Dispositivo Apple' : 'Apple Device'),
-        type: snackHost ? 'Snack Hub Host' : service.appleDevice ? (es ? 'Dispositivo Apple' : 'Apple device') : (es ? 'Servicio Bonjour' : 'Bonjour service'),
+        type: snackHost ? 'Panes98 Host' : service.appleDevice ? (es ? 'Dispositivo Apple' : 'Apple device') : (es ? 'Servicio Bonjour' : 'Bonjour service'),
         state: 'online',
         detail: `${service.type.replace(/^_|\._tcp\.$/g, '')}${endpoint ? ` · ${endpoint}` : ''}`,
-        action: snackHost && endpoint ? () => { setLanEndpoint(endpoint); setHost(endpointHost); setMessage(es ? `Host Snack Hub seleccionado: ${endpoint}` : `Snack Hub host selected: ${endpoint}`); } : endpointHost ? () => { setHost(endpointHost); void scan(endpointHost); } : undefined,
+        action: snackHost && endpoint ? () => { setLanEndpoint(endpoint); setHost(endpointHost); setMessage(es ? `Host Panes98 seleccionado: ${endpoint}` : `Panes98 host selected: ${endpoint}`); } : endpointHost ? () => { setHost(endpointHost); void scan(endpointHost); } : undefined,
       };
     }),
     ...services.map((service) => ({ id: service.id, name: service.name, type: service.id === 'wrapper' ? (es ? 'Servicio de IA' : 'AI service') : service.id === 'ollama' ? (es ? 'Motor de modelos' : 'Model engine') : (es ? 'Servidor de desarrollo' : 'Development server'), state: service.state, detail: `${service.address} · ${service.detail}`, action: service.id === 'wrapper' && service.state === 'online' ? () => { setLanEndpoint(service.address); setMessage(es ? `Wrapper LAN establecido: ${service.address}` : `LAN wrapper selected: ${service.address}`); } : undefined } as Resource)),
@@ -107,7 +111,7 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
   return <View style={styles.root}>
     <View style={styles.toolbar}><SoundPressable disabled={scanning} onPress={() => void scan()} style={[styles.button, scanning && styles.disabled]}><Text style={styles.buttonText}>{scanning ? (es ? 'Buscando…' : 'Searching…') : (es ? 'Actualizar' : 'Refresh')}</Text></SoundPressable><Text style={styles.addressLabel}>{es ? 'Equipo:' : 'Computer:'}</Text><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} value={host} onChangeText={setHost} onSubmitEditing={() => { if (!scanning) void scan(); }} autoCapitalize="none" autoCorrect={false} returnKeyType="go" style={styles.address} /><SoundPressable disabled={scanning} onPress={() => void scan()} style={[styles.button, scanning && styles.disabled]}><Text style={styles.buttonText}>{es ? 'Buscar' : 'Find'}</Text></SoundPressable></View>
     <View style={styles.body}>
-      <View style={styles.tree}><View style={styles.treeHeader}><Text style={styles.treeHeaderText}>{es ? 'Toda la red' : 'Entire Network'}</Text></View><ScrollView contentContainerStyle={styles.treeContent}><View style={styles.treeRoot}><Image source={networkIcon} style={styles.smallIcon} /><Text style={styles.treeText}>Apple Bonjour Network</Text></View><SoundPressable onPress={() => chooseComputer('local')} style={[styles.computerRow, selectedComputer === 'local' && styles.selected]}><Image source={computerIcon} style={styles.smallIcon} /><Text style={[styles.treeText, selectedComputer === 'local' && styles.selectedText]}>SNACK-HUB</Text></SoundPressable><SoundPressable onPress={() => chooseComputer('remote')} style={[styles.computerRow, selectedComputer === 'remote' && styles.selected]}><Image source={computerIcon} style={styles.smallIcon} /><Text style={[styles.treeText, selectedComputer === 'remote' && styles.selectedText]}>LAN-{host.replaceAll('.', '-').toUpperCase()}</Text></SoundPressable>{appleServices.map((service) => <SoundPressable key={`tree:${service.id}`} onPress={() => { chooseComputer('remote'); setSelectedResource(`bonjour:${service.id}`); }} style={styles.computerRow}><Image source={computerIcon} style={styles.smallIcon} /><Text numberOfLines={1} style={styles.treeText}>{service.name}</Text></SoundPressable>)}</ScrollView></View>
+      <View style={styles.tree}><View style={styles.treeHeader}><Text style={styles.treeHeaderText}>{es ? 'Toda la red' : 'Entire Network'}</Text></View><ScrollView contentContainerStyle={styles.treeContent}><View style={styles.treeRoot}><Image source={networkIcon} style={styles.smallIcon} /><Text style={styles.treeText}>Apple Bonjour Network</Text></View><SoundPressable onPress={() => chooseComputer('local')} style={[styles.computerRow, selectedComputer === 'local' && styles.selected]}><Image source={computerIcon} style={styles.smallIcon} /><Text style={[styles.treeText, selectedComputer === 'local' && styles.selectedText]}>PANES98-PLUS</Text></SoundPressable><SoundPressable onPress={() => chooseComputer('remote')} style={[styles.computerRow, selectedComputer === 'remote' && styles.selected]}><Image source={computerIcon} style={styles.smallIcon} /><Text style={[styles.treeText, selectedComputer === 'remote' && styles.selectedText]}>LAN-{host.replaceAll('.', '-').toUpperCase()}</Text></SoundPressable>{appleServices.map((service) => <SoundPressable key={`tree:${service.id}`} onPress={() => { chooseComputer('remote'); setSelectedResource(`bonjour:${service.id}`); }} style={styles.computerRow}><Image source={computerIcon} style={styles.smallIcon} /><Text numberOfLines={1} style={styles.treeText}>{service.name}</Text></SoundPressable>)}</ScrollView></View>
       <View style={styles.resources}><View style={styles.connectionPanel}><View style={styles.connectionCopy}><Text style={styles.connectionTitle}>{es ? 'Información de conexión' : 'Connection information'}</Text><Text numberOfLines={1} style={styles.connectionText}>{es ? 'Este dispositivo' : 'This device'}: {localAddresses.length ? localAddresses.join(' · ') : (es ? 'IP no disponible' : 'IP unavailable')}</Text><Text numberOfLines={1} style={styles.connectionText}>{es ? 'Host objetivo' : 'Target host'}: {targetHost}</Text><Text numberOfLines={1} style={styles.connectionText}>AI Wrapper: {wrapperAddress}</Text><Text numberOfLines={1} style={styles.connectionText}>Ollama: http://{targetHost}:11434</Text></View><SoundPressable onPress={() => { setLanEndpoint(wrapperAddress); setMessage(es ? `Dirección guardada para AI Engine Wizard: ${wrapperAddress}` : `Address saved for AI Engine Wizard: ${wrapperAddress}`); }} style={styles.useAiButton}><Text style={styles.buttonText}>{es ? 'Usar para IA' : 'Use for AI'}</Text></SoundPressable></View><View style={styles.resourceHeader}><Text style={[styles.headerText, styles.nameColumn]}>{es ? 'Nombre' : 'Name'}</Text><Text style={[styles.headerText, styles.typeColumn]}>{es ? 'Tipo' : 'Type'}</Text><Text style={[styles.headerText, styles.stateColumn]}>{es ? 'Estado' : 'Status'}</Text></View><ScrollView contentContainerStyle={styles.resourceList}>{resources.map((resource) => <SoundPressable key={resource.id} onPress={() => setSelectedResource(resource.id)} onLongPress={resource.action} style={[styles.resourceRow, selected?.id === resource.id && styles.selected]}><View style={[styles.nameColumn, styles.resourceName]}><Image source={shareIcon} style={[styles.resourceIcon, resource.state === 'offline' && styles.offline]} /><View style={styles.resourceCopy}><Text numberOfLines={1} style={[styles.resourceText, selected?.id === resource.id && styles.selectedText]}>{resource.name}</Text><Text numberOfLines={1} style={[styles.detail, selected?.id === resource.id && styles.selectedText]}>{resource.detail}</Text></View></View><Text numberOfLines={1} style={[styles.resourceText, styles.typeColumn, selected?.id === resource.id && styles.selectedText]}>{resource.type}</Text><Text style={[styles.resourceText, styles.stateColumn, selected?.id === resource.id && styles.selectedText]}>{resource.state === 'online' ? (es ? 'Disponible' : 'Available') : resource.state === 'checking' ? (es ? 'Buscando' : 'Checking') : resource.state === 'unchecked' ? (es ? 'Sin comprobar' : 'Not checked') : (es ? 'Sin conexión' : 'Offline')}</Text></SoundPressable>)}</ScrollView><View style={styles.openRow}><Text numberOfLines={2} style={styles.selectionHelp}>{selected?.action ? (es ? 'Abrir el recurso o mantenerlo pulsado.' : 'Open the resource or press and hold it.') : (es ? 'Este servicio no ofrece una acción directa.' : 'This service has no direct action.')}</Text><SoundPressable disabled={!selected?.action} onPress={selected?.action} style={[styles.openButton, !selected?.action && styles.disabled]}><Text style={styles.buttonText}>{selected?.id === 'wrapper' ? (es ? 'Usar wrapper' : 'Use Wrapper') : (es ? 'Abrir' : 'Open')}</Text></SoundPressable></View></View>
     </View>
     <View style={styles.status}><Text numberOfLines={1} style={styles.statusText}>{message}</Text><Text style={styles.statusText}>WORKGROUP</Text></View>

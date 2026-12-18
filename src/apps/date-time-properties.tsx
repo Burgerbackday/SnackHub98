@@ -65,7 +65,7 @@ export function DateTimeProperties({ language }: Props) {
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
-      // Pull changes made in Calendar whenever Snack Hub becomes active again.
+      // Pull changes made in Calendar whenever Panes98 Plus! becomes active again.
       if (nextState === 'active') void refresh();
     });
     return () => subscription.remove();
@@ -103,7 +103,7 @@ export function DateTimeProperties({ language }: Props) {
     const end = new Date(selectedDate); end.setHours(endParts.hour, endParts.minute, 0, 0);
     if (end <= start) end.setTime(start.getTime() + 60 * 60 * 1000);
     try {
-      await createCalendarEvent(title || (es ? 'Nuevo evento' : 'New event'), start, end, 'Created by Snack Hub 98', location);
+      await createCalendarEvent(title || (es ? 'Nuevo evento' : 'New event'), start, end, 'Created by Panes98 Plus!', location);
       setEditing(false); setTitle(''); setLocation(''); setMessage(es ? 'Evento guardado en el calendario.' : 'Event saved to Calendar.');
       await refresh();
     } catch (reason) { setMessage(reason instanceof Error ? reason.message : String(reason)); }

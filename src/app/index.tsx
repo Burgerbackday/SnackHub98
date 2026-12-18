@@ -18,6 +18,7 @@ import { dispatchVirtualMousePress } from '../lib/virtual-mouse';
 import { DateTimeProperties } from '../apps/date-time-properties';
 import { activateWatchBridge, subscribeWatchActions } from 'apple-watch-bridge';
 import { requestWinampRemoteAction, type WinampRemoteAction } from '../lib/winamp-remote-events';
+import { activateSnackHubLLMHost } from '../lib/snackhub-lan-host';
 
 type Frame = { x: number; y: number; width: number; height: number; maximized?: boolean };
 type OpenWindow = { id: AppId; minimized: boolean };
@@ -89,6 +90,7 @@ const iconAssets: Record<AppId, ImageSourcePropType> = {
   counter: require('../../assets/icons/win98/calculator.png'),
   converter: require('../../assets/icons/win98/converter.png'),
   settings: require('../../assets/icons/win98/control-panel.png'),
+  'system-version': require('../../assets/icons/win98/control-panel/system.png'),
   helper: require('../../assets/icons/win98/help.png'),
   paint: require('../../assets/icons/win98/classic-programs/paint.png'),
   'character-map': require('../../assets/icons/win98/classic-programs/character-map.png'),
@@ -212,7 +214,7 @@ function initialAppFrame(id: AppId, width: number, height: number, offset = 0): 
 
 const englishApps: Partial<Record<AppId, { title: string; shortTitle: string; description: string; help: string }>> = {
   'gas-wizard': { title: 'HUB Gas & Trip Wizard', shortTitle: 'Gas Wizard', description: 'Vehicles, fuel, trips and telemetry.', help: 'Manage vehicles, refuels, trips, navigation, history and reports in independent windows.' },
-  files: { title: 'Exploring - C:\\', shortTitle: 'My Computer', description: 'Manage the virtual C: drive.', help: 'Browse, create, import, edit and share files stored by Snack Hub.' },
+  files: { title: 'Exploring - C:\\', shortTitle: 'My Computer', description: 'Manage the virtual C: drive.', help: 'Browse, create, import, edit and share files stored by Panes98 Plus!.' },
   files2: { title: 'Exploring - C:\\', shortTitle: 'My Computer (2)', description: 'A second independent My Computer window.', help: 'Inspect another virtual folder at the same time.' },
   files3: { title: 'Exploring - C:\\', shortTitle: 'My Computer (3)', description: 'A third independent My Computer window.', help: 'Open a third view of the virtual C: drive.' },
   find: { title: 'Find: All Files', shortTitle: 'Find', description: 'Find files and folders on C:.', help: 'Type all or part of a name and open the result with its associated application.' },
@@ -238,6 +240,7 @@ const englishApps: Partial<Record<AppId, { title: string; shortTitle: string; de
   counter: { title: 'Counter', shortTitle: 'Counter', description: 'Count objects, rounds or habits.', help: 'Add, subtract or reset the counter.' },
   converter: { title: 'km to mi Converter', shortTitle: 'Converter', description: 'Convert kilometers into miles.', help: 'Enter kilometers to obtain miles.' },
   settings: { title: 'Control Panel', shortTitle: 'Control Panel', description: 'Personalize the system and its devices.', help: 'Open an applet to configure language, display, keyboard, virtual mouse, network and system properties.' },
+  'system-version': { title: 'System Version', shortTitle: 'System Version', description: 'Identity, edition and LAN host status.', help: 'Shows the Panes98 Plus! edition, local environment and shared engine availability.' },
   minesweeper: { title: 'Minesweeper', shortTitle: 'Minesweeper', description: 'Classic logic game. Clear the minefield.', help: 'Tap to reveal cells. Hold to place a flag. Tap a revealed number to chord when flags match. Choose Beginner, Intermediate, Expert or Custom in the Game menu.' },
   'disk-defragmenter': { title: 'Defragmenting Drive C', shortTitle: 'Disk Defragmenter', description: 'Defragment and optimize disk clusters.', help: 'Watch clusters being reorganized into contiguous blocks. Use Pause, Stop, or Legend to inspect the cluster map.' },
 };
@@ -306,6 +309,15 @@ export default function HomeScreen() {
   useEffect(() => { framesRef.current = frames; openedRef.current = opened; orderRef.current = order; mouseRef.current = mousePosition; boundsRef.current = { width, height }; desktopIconCellsRef.current = desktopIconCells; selectedDesktopAppRef.current = selectedDesktopApp; }, [desktopIconCells, frames, height, mousePosition, opened, order, selectedDesktopApp, width]);
   useEffect(() => { setKeyboardProxyEnabled(keyboardProxy); }, [keyboardProxy]);
   useEffect(() => { void configureSystemSounds(); }, []);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    let deactivate: (() => void) | undefined;
+    let disposed = false;
+    void activateSnackHubLLMHost().then((cleanup) => {
+      if (disposed) cleanup(); else deactivate = cleanup;
+    }).catch((error) => console.warn('Panes98 Plus! LLM host could not start.', error));
+    return () => { disposed = true; deactivate?.(); };
+  }, []);
   useEffect(() => subscribeSystemVolume(setSystemVolumeState), []);
   useEffect(() => subscribeVbApps(() => setInstalledVbApps(listInstalledVbApps())), []);
   useEffect(() => {
@@ -687,7 +699,7 @@ export default function HomeScreen() {
         style={styles.virtualMouseSurface}
       /><View pointerEvents="none" style={[styles.virtualCursor, { left: Math.min(width - 1, mousePosition.x), top: Math.min(height - 1, mousePosition.y) }]}><PixelCursor mode={mouseCursorMode} /></View><SoundPressable soundDisabled accessibilityRole="button" accessibilityLabel={language === 'es' ? 'Desactivar ratón virtual' : 'Disable virtual mouse'} onPress={() => { setVirtualMouse(false); setMouseCursorMode('arrow'); }} style={styles.virtualMouseExit}><View style={styles.virtualMouseExitMark}><View style={[styles.virtualMouseExitStroke, styles.virtualMouseExitStrokeA]} /><View style={[styles.virtualMouseExitStroke, styles.virtualMouseExitStrokeB]} /></View><Text style={styles.virtualMouseExitText}>{language === 'es' ? 'Ratón' : 'Mouse'}</Text></SoundPressable></>}
 
-      {startOpen && <><View style={styles.startMenu}><View style={styles.startRail}><Text style={styles.startRailText}>Windows 98</Text></View><View style={styles.classicStartBody}>
+      {startOpen && <><View style={styles.startMenu}><View style={styles.startRail}><Text style={styles.startRailText}>Panes98 Plus!</Text></View><View style={styles.classicStartBody}>
         <StartRow icon={programsIcon} label={language === 'es' ? 'Programas' : 'Programs'} arrow selected={startSection === 'programs'} onPress={() => setStartSection(startSection === 'programs' ? null : 'programs')} />
         <StartRow icon={favoritesIcon} label={language === 'es' ? 'Favoritos' : 'Favorites'} arrow selected={startSection === 'favorites'} onPress={() => setStartSection(startSection === 'favorites' ? null : 'favorites')} />
         <StartRow icon={documentsIcon} label={language === 'es' ? 'Documentos' : 'Documents'} arrow selected={startSection === 'documents'} onPress={() => setStartSection(startSection === 'documents' ? null : 'documents')} />
@@ -702,7 +714,7 @@ export default function HomeScreen() {
         {startSection === 'programs' && <>{hubApps.filter((app) => app.desktop !== false || app.startMenu).map((app) => <StartAppRow key={app.id} app={app} language={language} onPress={() => openApp(app.id)} />)}{installedVbApps.map((app) => <StartVbAppRow key={`vb-${app.id}`} app={app} onPress={() => { requestVbAppRun(app.id); openApp('vb-runtime'); }} />)}</>}
         {startSection === 'favorites' && (['browser', 'music', 'mini-gpt'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
         {startSection === 'documents' && (['files', 'notepad', 'notes', 'pdf'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
-        {startSection === 'settings' && (['settings', 'task-manager', 'network'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
+        {startSection === 'settings' && (['settings', 'system-version', 'task-manager', 'network'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
         {startSection === 'find' && (['find', 'network'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
       </ScrollView></View>}</>}
 
@@ -718,7 +730,7 @@ export default function HomeScreen() {
         {!!runError && <Text style={styles.runError}>{runError}</Text>}
         <View style={styles.runButtons}><SoundPressable onPress={executeRun} style={styles.runButton}><Text style={styles.runButtonText}>OK</Text></SoundPressable><SoundPressable onPress={() => setRunOpen(false)} style={styles.runButton}><Text style={styles.runButtonText}>{language === 'es' ? 'Cancelar' : 'Cancel'}</Text></SoundPressable><SoundPressable onPress={() => { setRunOpen(false); openApp('files'); }} style={styles.runButton}><Text style={styles.runButtonText}>{language === 'es' ? 'Examinar…' : 'Browse…'}</Text></SoundPressable></View>
       </View></View>}
-      {sessionDialog && <View style={styles.sessionShade}><View style={styles.sessionDialog}><View style={styles.sessionTitle}><Image source={shutdownIcon} style={styles.sessionIcon} /><Text style={styles.sessionTitleText}>{language === 'es' ? 'Cerrar Windows' : 'Shut Down Windows'}</Text></View><Text style={styles.sessionPrompt}>{language === 'es' ? '¿Qué deseas que haga la mini PC?' : 'What do you want the mini PC to do?'}</Text><SoundPressable onPress={() => { setSessionDialog(false); setOpened([]); setOrder([]); setHelperOpen(true); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Cerrar sesión' : 'Log off'}</Text></SoundPressable><SoundPressable onPress={() => { setSessionDialog(false); setOpened([]); setOrder([]); setFrames({}); setSessionMessage(language === 'es' ? 'Reiniciando Snack Hub 98…' : 'Restarting Snack Hub 98…'); setTimeout(() => setSessionMessage(null), 1600); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Reiniciar' : 'Restart'}</Text></SoundPressable><SoundPressable onPress={() => { setSessionDialog(false); setSessionMessage(language === 'es' ? 'Ahora puede cerrar Snack Hub con seguridad.' : 'It is now safe to close Snack Hub.'); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Apagar' : 'Shut down'}</Text></SoundPressable><SoundPressable onPress={() => setSessionDialog(false)} style={styles.sessionCancel}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View></View>}
+      {sessionDialog && <View style={styles.sessionShade}><View style={styles.sessionDialog}><View style={styles.sessionTitle}><Image source={shutdownIcon} style={styles.sessionIcon} /><Text style={styles.sessionTitleText}>{language === 'es' ? 'Cerrar Windows' : 'Shut Down Windows'}</Text></View><Text style={styles.sessionPrompt}>{language === 'es' ? '¿Qué deseas que haga la mini PC?' : 'What do you want the mini PC to do?'}</Text><SoundPressable onPress={() => { setSessionDialog(false); setOpened([]); setOrder([]); setHelperOpen(true); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Cerrar sesión' : 'Log off'}</Text></SoundPressable><SoundPressable onPress={() => { setSessionDialog(false); setOpened([]); setOrder([]); setFrames({}); setSessionMessage(language === 'es' ? 'Reiniciando Panes98 Plus!…' : 'Restarting Panes98 Plus!…'); setTimeout(() => setSessionMessage(null), 1600); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Reiniciar' : 'Restart'}</Text></SoundPressable><SoundPressable onPress={() => { setSessionDialog(false); setSessionMessage(language === 'es' ? 'Ahora puede cerrar Panes98 Plus! con seguridad.' : 'It is now safe to close Panes98 Plus!.'); }} style={styles.sessionOption}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Apagar' : 'Shut down'}</Text></SoundPressable><SoundPressable onPress={() => setSessionDialog(false)} style={styles.sessionCancel}><Text style={styles.sessionOptionText}>{language === 'es' ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View></View>}
       {sessionMessage && <SoundPressable onPress={() => setSessionMessage(null)} style={styles.sessionMessage}><Image source={shutdownIcon} style={styles.shutdownLarge} /><Text style={styles.sessionMessageText}>{sessionMessage}</Text></SoundPressable>}
       <KeyboardProxyWindow language={language} />
       {screenSaverActive && <ScreenSaver width={width} height={height} onDismiss={noteActivity} />}

@@ -12,7 +12,7 @@ class GasWizardBoundary extends Component<{ children: ReactNode }, { error: Erro
   render() {
     if (this.state.error) return <View style={styles.panel}>
       <Text style={styles.title}>Gas Wizard</Text>
-      <Text style={styles.copy}>No se pudo abrir Gas Wizard. Si acabas de actualizar el proyecto, recompila e instala Snack Hub para incluir los módulos de ubicación, sensores y OCR.</Text>
+      <Text style={styles.copy}>No se pudo abrir Gas Wizard. Si acabas de actualizar el proyecto, recompila e instala Panes98 Plus! para incluir los módulos de ubicación, sensores y OCR.</Text>
       <Text selectable style={styles.copy}>{this.state.error.message}</Text>
     </View>;
     return this.props.children;

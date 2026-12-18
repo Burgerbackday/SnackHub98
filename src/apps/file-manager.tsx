@@ -239,7 +239,7 @@ export function FileManagerApp({ language, openApp, instanceId = "files", tasks 
       if (!welcome.exists) {
         welcome.create();
         welcome.write(
-          "Welcome to Snack Hub 98!\n\nThis C: drive belongs to your app. Create folders, import files and explore safely.",
+          "Welcome to Panes98 Plus!\n\nThis C: drive belongs to your app. Create folders, import files and explore safely.",
         );
       }
       setEntries(

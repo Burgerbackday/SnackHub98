@@ -25,8 +25,8 @@ export function ScreenSaver({ width, height, onDismiss }: { width: number; heigh
   const html = useMemo(() => fractalHtml(width, height), [height, width]);
   return <View style={styles.root}>
     <WebView pointerEvents="none" source={{ html }} originWhitelist={['*']} scrollEnabled={false} javaScriptEnabled style={styles.web} />
-    <View pointerEvents="none" style={styles.badge}><Text style={styles.title}>MANDELBROT.EXE</Text><Text style={styles.subtitle}>Snack Hub 98 fractal generator</Text></View>
-    <SoundPressable accessibilityRole="button" accessibilityLabel="Dismiss screen saver" onPress={onDismiss} style={styles.dismissArea}><Text style={styles.dismiss}>Move or tap to return to Snack Hub</Text></SoundPressable>
+    <View pointerEvents="none" style={styles.badge}><Text style={styles.title}>MANDELBROT.EXE</Text><Text style={styles.subtitle}>Panes98 Plus! fractal generator</Text></View>
+    <SoundPressable accessibilityRole="button" accessibilityLabel="Dismiss screen saver" onPress={onDismiss} style={styles.dismissArea}><Text style={styles.dismiss}>Move or tap to return to Panes98 Plus!</Text></SoundPressable>
   </View>;
 }
 

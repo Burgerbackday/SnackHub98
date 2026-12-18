@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Snack Hub",
+    "name": "Panes98 Plus!",
     "slug": "snack-hub",
     "version": "1.0.0",
     "icon": "./assets/icons/app-icon.png",
@@ -32,7 +32,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow Snack Hub to record audio in the Windows 98 Sound Recorder."
+          "microphonePermission": "Allow Panes98 Plus! to record audio in the Windows 98 Sound Recorder."
         }
       ],
       "expo-sharing",
@@ -40,8 +40,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Snack Hub VidCap to take photos and videos inside the virtual C: drive.",
-          "microphonePermission": "Allow Snack Hub VidCap to include sound in videos.",
+          "cameraPermission": "Allow Panes98 Plus! VidCap to take photos and videos inside the virtual C: drive.",
+          "microphonePermission": "Allow Panes98 Plus! VidCap to include sound in videos.",
           "recordAudioAndroid": true
         }
       ],
@@ -49,14 +49,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Snack Hub uses selected photos to set a vehicle image and scan refuel receipts or odometers.",
-          "cameraPermission": "Snack Hub uses the camera to scan refuel receipts and odometers."
+          "photosPermission": "Panes98 Plus! uses selected photos to set a vehicle image and scan refuel receipts or odometers.",
+          "cameraPermission": "Panes98 Plus! uses the camera to scan refuel receipts and odometers."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Snack Hub uses location while open to measure trip distance and speed and show local weather."
+          "locationWhenInUsePermission": "Panes98 Plus! uses location while open to measure trip distance and speed and show local weather."
         }
       ],
       "expo-sensors"
@@ -74,11 +74,11 @@
       "supportsTablet": true,
       "requireFullScreen": true,
       "infoPlist": {
-        "NSAppleMusicUsageDescription": "Snack Hub uses your media library only to display and control the current Apple Music playback in Windows Media Player.",
-        "NSCalendarsFullAccessUsageDescription": "Snack Hub uses Calendar access to show, add and remove events in Date/Time Properties.",
-        "NSCalendarsUsageDescription": "Snack Hub uses Calendar access to show, add and remove events in Date/Time Properties.",
-        "NSMotionUsageDescription": "Snack Hub uses motion sensors during a measured trip to estimate road bumps and vehicle incline.",
-        "NSLocalNetworkUsageDescription": "Snack Hub discovers Apple devices, shared hosts and local AI services on your network.",
+        "NSAppleMusicUsageDescription": "Panes98 Plus! uses your media library only to display and control the current Apple Music playback in Windows Media Player.",
+        "NSCalendarsFullAccessUsageDescription": "Panes98 Plus! uses Calendar access to show, add and remove events in Date/Time Properties.",
+        "NSCalendarsUsageDescription": "Panes98 Plus! uses Calendar access to show, add and remove events in Date/Time Properties.",
+        "NSMotionUsageDescription": "Panes98 Plus! uses motion sensors during a measured trip to estimate road bumps and vehicle incline.",
+        "NSLocalNetworkUsageDescription": "Panes98 Plus! discovers Apple devices, shared hosts and local AI services on your network.",
         "NSBonjourServices": [
           "_snackhub._tcp",
           "_http._tcp",
