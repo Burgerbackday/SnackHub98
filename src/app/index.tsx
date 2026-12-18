@@ -19,6 +19,7 @@ import { DateTimeProperties } from '../apps/date-time-properties';
 import { activateWatchBridge, subscribeWatchActions } from 'apple-watch-bridge';
 import { requestWinampRemoteAction, type WinampRemoteAction } from '../lib/winamp-remote-events';
 import { activateSnackHubLLMHost } from '../lib/snackhub-lan-host';
+import { DesktopThemeProvider, raisedBevel, insetBevel, useDesktopTheme, type DesktopTheme } from '../theme/desktop-theme';
 
 type Frame = { x: number; y: number; width: number; height: number; maximized?: boolean };
 type OpenWindow = { id: AppId; minimized: boolean };
@@ -123,16 +124,18 @@ function BatteryTrayIcon({ power }: { power: Battery.PowerState }) {
 }
 
 function TrayClock({ onPress }: { onPress: () => void }) {
+  const { theme } = useDesktopTheme();
   const [time, setTime] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
-  return <SoundPressable onPress={onPress} style={styles.clockTray}><Text style={styles.clockText}>{time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text></SoundPressable>;
+  return <SoundPressable onPress={onPress} style={styles.clockTray}><Text style={[styles.clockText, { color: theme.colors.text }]}>{time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text></SoundPressable>;
 }
 
 function CalendarPopup({ language, onClose }: { language: AppLanguage; onClose: () => void }) {
-  return <View style={styles.calendarPopup}><View style={styles.calendarHeader}><Image source={calendarIcon} style={styles.calendarIcon} /><Text style={styles.calendarTitle}>{language === 'es' ? 'Propiedades de fecha y hora' : 'Date/Time Properties'}</Text><SoundPressable onPress={onClose} style={styles.calendarClose}><Text style={styles.calendarCloseText}>x</Text></SoundPressable></View><ScrollView nestedScrollEnabled showsVerticalScrollIndicator persistentScrollbar contentContainerStyle={styles.calendarScroll}><DateTimeProperties language={language} /></ScrollView></View>;
+  const { theme } = useDesktopTheme();
+  return <View style={[styles.calendarPopup, raisedBevel(theme), { backgroundColor: theme.colors.surface, borderRadius: theme.metrics.windowRadius }]}><View style={[styles.calendarHeader, { minHeight: theme.metrics.titleBarHeight, backgroundColor: theme.colors.activeTitleStart }]}><Image source={calendarIcon} style={styles.calendarIcon} /><Text style={[styles.calendarTitle, { color: theme.colors.titleText }]}>{language === 'es' ? 'Propiedades de fecha y hora' : 'Date/Time Properties'}</Text><SoundPressable onPress={onClose} style={[styles.calendarClose, raisedBevel(theme), { backgroundColor: theme.colors.surface }]}><Text style={[styles.calendarCloseText, { color: theme.colors.text }]}>x</Text></SoundPressable></View><ScrollView nestedScrollEnabled showsVerticalScrollIndicator persistentScrollbar contentContainerStyle={styles.calendarScroll}><DateTimeProperties language={language} /></ScrollView></View>;
 }
 
 function WindowGlyph({ kind }: { kind: 'minimize' | 'maximize' | 'restore' | 'close' }) {
@@ -150,15 +153,18 @@ function PixelCursor({ mode }: { mode: 'arrow' | 'hand' | 'busy' }) {
 }
 
 function StartRow({ icon, label, arrow, selected, onPress }: { icon: ImageSourcePropType; label: string; arrow?: boolean; selected?: boolean; onPress: () => void }) {
-  return <SoundPressable onPress={onPress} style={[styles.classicStartRow, selected && styles.classicStartSelected]}><Image source={icon} resizeMode="contain" style={styles.classicStartIcon} /><Text numberOfLines={1} style={[styles.classicStartLabel, selected && styles.classicStartSelectedText]}>{label}</Text>{arrow && <View style={[styles.classicStartArrow, selected && styles.classicStartArrowSelected]} />}</SoundPressable>;
+  const { theme } = useDesktopTheme();
+  return <SoundPressable onPress={onPress} style={[styles.classicStartRow, selected && { backgroundColor: theme.colors.selection }]}><Image source={icon} resizeMode="contain" style={styles.classicStartIcon} /><Text numberOfLines={1} style={[styles.classicStartLabel, { color: selected ? theme.colors.selectionText : theme.colors.text }]}>{label}</Text>{arrow && <View style={[styles.classicStartArrow, { borderLeftColor: selected ? theme.colors.selectionText : theme.colors.text }]} />}</SoundPressable>;
 }
 
 function StartAppRow({ app, language, onPress }: { app: HubApp; language: AppLanguage; onPress: () => void }) {
-  return <SoundPressable onPress={onPress} style={({ pressed }) => [styles.startSubRow, pressed && styles.classicStartSelected]}><PixelIcon id={app.id} size={22} /><Text numberOfLines={1} style={styles.startSubLabel}>{appCopy(app, language).shortTitle}</Text></SoundPressable>;
+  const { theme } = useDesktopTheme();
+  return <SoundPressable onPress={onPress} style={({ pressed }) => [styles.startSubRow, pressed && { backgroundColor: theme.colors.selection }]}><PixelIcon id={app.id} size={22} /><Text numberOfLines={1} style={[styles.startSubLabel, { color: theme.colors.text }]}>{appCopy(app, language).shortTitle}</Text></SoundPressable>;
 }
 
 function StartVbAppRow({ app, onPress }: { app: VbAppPackage; onPress: () => void }) {
-  return <SoundPressable onPress={onPress} style={({ pressed }) => [styles.startSubRow, pressed && styles.classicStartSelected]}><Image source={iconAssets['vb-runtime']} resizeMode="contain" style={{ width: 22, height: 22 }} /><Text numberOfLines={1} style={styles.startSubLabel}>{app.title}</Text></SoundPressable>;
+  const { theme } = useDesktopTheme();
+  return <SoundPressable onPress={onPress} style={({ pressed }) => [styles.startSubRow, pressed && { backgroundColor: theme.colors.selection }]}><Image source={iconAssets['vb-runtime']} resizeMode="contain" style={{ width: 22, height: 22 }} /><Text numberOfLines={1} style={[styles.startSubLabel, { color: theme.colors.text }]}>{app.title}</Text></SoundPressable>;
 }
 
 function initialFrame(width: number, height: number, offset = 0): Frame {
@@ -253,6 +259,12 @@ function HubHelper({ app, language, onClose }: { app?: HubApp; language: AppLang
 }
 
 export default function HomeScreen() {
+  return <DesktopThemeProvider><DesktopScreen /></DesktopThemeProvider>;
+}
+
+function DesktopScreen() {
+  const { theme } = useDesktopTheme();
+  const themed = useMemo(() => createThemedStyles(theme), [theme]);
   const windowDimensions = useWindowDimensions();
   const powerState = Battery.usePowerState();
   const [desktopSize, setDesktopSize] = useState({ width: windowDimensions.width, height: windowDimensions.height });
@@ -630,13 +642,13 @@ export default function HomeScreen() {
     void playSystemSound('startup');
   };
 
-  if (!sessionReady) return <SafeAreaView style={styles.loginSafe} edges={['top', 'left', 'right', 'bottom']} />;
+  if (!sessionReady) return <SafeAreaView style={[styles.loginSafe, themed.desktop]} edges={['top', 'left', 'right', 'bottom']} />;
 
-  if (!loggedIn) return <SafeAreaView style={styles.loginSafe} edges={['top', 'left', 'right', 'bottom']}>
+  if (!loggedIn) return <SafeAreaView style={[styles.loginSafe, themed.desktop]} edges={['top', 'left', 'right', 'bottom']}>
     <StatusBar barStyle="light-content" />
-    <View style={styles.loginDesktop}>
-      <View style={styles.loginDialog}>
-        <View style={styles.loginTitleBar}><Text style={styles.loginTitle}>{language === 'es' ? 'Bienvenido a Windows' : 'Welcome to Windows'}</Text><View style={styles.loginTitleButtons}><View style={styles.loginTitleButton}><Text style={styles.loginTitleButtonText}>?</Text></View><View style={styles.loginTitleButton}><Text style={styles.loginTitleButtonText}>X</Text></View></View></View>
+    <View style={[styles.loginDesktop, themed.desktop]}>
+      <View style={[styles.loginDialog, themed.window]}>
+        <LinearGradient colors={[theme.colors.activeTitleStart, theme.colors.activeTitleEnd]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: .5 }} style={[styles.loginTitleBar, themed.titleBar]}><Text style={[styles.loginTitle, themed.titleText]}>{language === 'es' ? 'Bienvenido a Windows' : 'Welcome to Windows'}</Text><View style={styles.loginTitleButtons}><View style={[styles.loginTitleButton, themed.control]}><Text style={[styles.loginTitleButtonText, themed.text]}>?</Text></View><View style={[styles.loginTitleButton, themed.control]}><Text style={[styles.loginTitleButtonText, themed.text]}>X</Text></View></View></LinearGradient>
         <View style={styles.loginBody}>
           <Image source={logoffStartIcon} resizeMode="contain" style={styles.loginIcon} />
           <View style={styles.loginForm}>
@@ -644,7 +656,7 @@ export default function HomeScreen() {
             <View style={styles.loginFieldRow}><Text style={styles.loginLabel}>{language === 'es' ? 'Usuario:' : 'User name:'}</Text><TextInput autoCapitalize="none" autoCorrect={false} inputAccessoryViewID={Platform.OS === 'ios' ? IOS_KEYBOARD_ACCESSORY_ID : undefined} onChangeText={setUserName} onSubmitEditing={logOn} placeholder={language === 'es' ? 'Tu nombre' : 'Your name'} placeholderTextColor="#777" returnKeyType="next" style={styles.loginInput} value={userName} /></View>
             <View style={styles.loginFieldRow}><Text style={styles.loginLabel}>{language === 'es' ? 'Contraseña:' : 'Password:'}</Text><TextInput inputAccessoryViewID={Platform.OS === 'ios' ? IOS_KEYBOARD_ACCESSORY_ID : undefined} onChangeText={setPassword} onSubmitEditing={logOn} returnKeyType="done" secureTextEntry style={styles.loginInput} value={password} /></View>
           </View>
-          <View style={styles.loginButtons}><SoundPressable disabled={!userName.trim()} soundDisabled onPress={logOn} style={[styles.loginButton, !userName.trim() && styles.loginButtonDisabled]}><Text style={styles.loginButtonText}>OK</Text></SoundPressable><SoundPressable onPress={() => { setUserName(''); setPassword(''); Keyboard.dismiss(); }} style={styles.loginButton}><Text style={styles.loginButtonText}>{language === 'es' ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View>
+          <View style={styles.loginButtons}><SoundPressable disabled={!userName.trim()} soundDisabled onPress={logOn} style={[styles.loginButton, themed.control, !userName.trim() && styles.loginButtonDisabled]}><Text style={[styles.loginButtonText, themed.text]}>OK</Text></SoundPressable><SoundPressable onPress={() => { setUserName(''); setPassword(''); Keyboard.dismiss(); }} style={[styles.loginButton, themed.control]}><Text style={[styles.loginButtonText, themed.text]}>{language === 'es' ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View>
         </View>
       </View>
     </View>
@@ -653,9 +665,10 @@ export default function HomeScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <StatusBar barStyle="light-content" />
-    <View ref={desktopRef} onLayout={({ nativeEvent }) => { const layout = nativeEvent.layout; setDesktopSize((current) => current.width === layout.width && current.height === layout.height ? current : { width: layout.width, height: layout.height }); }} style={styles.desktop}>
+    <View ref={desktopRef} onLayout={({ nativeEvent }) => { const layout = nativeEvent.layout; setDesktopSize((current) => current.width === layout.width && current.height === layout.height ? current : { width: layout.width, height: layout.height }); }} style={[styles.desktop, themed.desktop]}>
+      {theme.assets.wallpaper && <Image source={theme.assets.wallpaper} resizeMode="cover" style={StyleSheet.absoluteFill} />}
       <SoundPressable soundDisabled onPress={() => { setDesktopMenu(false); setSelectedDesktopApp(null); }} onLongPress={() => { setDesktopMenu(true); setSelectedDesktopApp(null); }} style={styles.desktopSurface} />
-      <View style={styles.brand}><Text style={styles.brandKicker}>WELCOME TO</Text><Text style={styles.brandTitle}>SNACK HUB</Text><Text style={styles.brandSubtitle}>{language === 'es' ? 'Pequeñas apps. Un solo escritorio.' : 'Small apps. One desktop.'}</Text></View>
+      <View style={styles.brand}><Text style={styles.brandKicker}>WELCOME TO</Text><Text style={styles.brandTitle}>PANES98 PLUS!</Text><Text style={styles.brandSubtitle}>{language === 'es' ? 'Pequeñas apps. Un solo escritorio.' : 'Small apps. One desktop.'}</Text></View>
       <View pointerEvents="box-none" style={styles.shortcuts}>{desktopApps.map((app) => {
         const copy = appCopy(app, language);
         const cell = desktopCellFor(app.id, desktopIconCells, { width, height });
@@ -677,14 +690,17 @@ export default function HomeScreen() {
         const adaptedWidth = Math.max(MIN_WIDTH, Math.min(frame.width, width - 8));
         const adaptedHeight = Math.max(MIN_HEIGHT, Math.min(frame.height, height - TASKBAR - 8));
         const positioned = frame.maximized ? { left: 4, top: 4, width: width - 8, height: Math.max(MIN_HEIGHT, height - TASKBAR - 8) } : { left: Math.max(4, Math.min(width - 80, frame.x)), top: Math.max(4, Math.min(height - TASKBAR - 44, frame.y)), width: adaptedWidth, height: adaptedHeight };
-        return <View key={id} pointerEvents={minimized ? 'none' : 'auto'} onTouchStart={() => focus(id)} style={[styles.window, positioned, minimized && styles.windowParked, { zIndex: minimized ? -1 : 10 + order.indexOf(id), elevation: minimized ? 0 : 10 + order.indexOf(id) }]}> 
-          <LinearGradient {...responders[id].drag.panHandlers} colors={['#000080', '#001a92', '#0846b5', '#3a6fd0', '#75a0df']} locations={[0, 0.3, 0.6, 0.82, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.titleBar}><PixelIcon id={app.id} size={21} /><Text numberOfLines={1} style={styles.windowTitle}>{copy.title}</Text><View style={styles.windowControls}><SoundPressable accessibilityLabel="Minimize" onPress={() => minimize(id)} style={styles.control}><WindowGlyph kind="minimize" /></SoundPressable><SoundPressable accessibilityLabel={frame.maximized ? 'Restore' : 'Maximize'} onPress={() => maximize(id)} style={styles.control}><WindowGlyph kind={frame.maximized ? 'restore' : 'maximize'} /></SoundPressable><SoundPressable accessibilityLabel="Close" onPress={() => closeApp(id)} style={styles.control}><WindowGlyph kind="close" /></SoundPressable></View></LinearGradient>
-          {!['music', 'sound-recorder', 'vidcap', 'mini-codex', 'web-studio', 'mini-gpt', 'notepad', 'wordpad', 'burning-one'].includes(id) && !id.startsWith('files') && <View style={styles.menuBar}><Text style={styles.menuItem}>{language === 'es' ? 'Archivo' : 'File'}</Text><Text style={styles.menuItem}>{language === 'es' ? 'Vista' : 'View'}</Text><SoundPressable onPress={() => setHelperOpen(true)}><Text style={styles.menuItem}>{language === 'es' ? 'Ayuda' : 'Help'}</Text></SoundPressable></View>}
-          <View style={styles.windowBody}>
+        const activeWindow = activeId === id;
+        const titleTexture = activeWindow ? theme.assets.titlebarActive : theme.assets.titlebarInactive;
+        return <View key={id} pointerEvents={minimized ? 'none' : 'auto'} onTouchStart={() => focus(id)} style={[styles.window, themed.window, positioned, minimized && styles.windowParked, { zIndex: minimized ? -1 : 10 + order.indexOf(id), elevation: minimized ? 0 : 10 + order.indexOf(id) }]}>
+          <LinearGradient {...responders[id].drag.panHandlers} colors={activeWindow ? [theme.colors.activeTitleStart, theme.colors.activeTitleEnd] : [theme.colors.inactiveTitleStart, theme.colors.inactiveTitleEnd]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.titleBar, themed.titleBar]}>{titleTexture && <Image source={titleTexture} resizeMode="stretch" style={StyleSheet.absoluteFill} />}<PixelIcon id={app.id} size={21} /><Text numberOfLines={1} style={[styles.windowTitle, themed.titleText]}>{copy.title}</Text><View style={styles.windowControls}><SoundPressable accessibilityLabel="Minimize" onPress={() => minimize(id)} style={[styles.control, themed.control]}><WindowGlyph kind="minimize" /></SoundPressable><SoundPressable accessibilityLabel={frame.maximized ? 'Restore' : 'Maximize'} onPress={() => maximize(id)} style={[styles.control, themed.control]}><WindowGlyph kind={frame.maximized ? 'restore' : 'maximize'} /></SoundPressable><SoundPressable accessibilityLabel="Close" onPress={() => closeApp(id)} style={[styles.control, themed.control]}><WindowGlyph kind="close" /></SoundPressable></View></LinearGradient>
+          {!['music', 'sound-recorder', 'vidcap', 'mini-codex', 'web-studio', 'mini-gpt', 'notepad', 'wordpad', 'burning-one'].includes(id) && !id.startsWith('files') && <View style={[styles.menuBar, themed.menu]}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Archivo' : 'File'}</Text><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Vista' : 'View'}</Text><SoundPressable onPress={() => setHelperOpen(true)}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Ayuda' : 'Help'}</Text></SoundPressable></View>}
+          <View style={[styles.windowBody, themed.windowBody]}>
             {llmWindowIds.has(id) && <View style={styles.powerNotice}><Image source={powerWarningIcon} style={styles.powerNoticeIcon} /><Text numberOfLines={2} style={styles.powerNoticeText}>{language === 'es' ? 'Rendimiento de IA: conecta el dispositivo a la corriente durante generaciones largas.' : 'AI performance: connect the device to power during long generations.'}</Text></View>}
             <View style={styles.windowAppContent}>{app.render(renderContext)}</View>
           </View>
           {!frame.maximized && <View {...responders[id].resize.panHandlers} style={styles.resize}><ResizeGrip /></View>}
+          {theme.assets.windowFrame && <Image source={theme.assets.windowFrame} resizeMode="stretch" style={[StyleSheet.absoluteFill, { zIndex: 60 }]} />}
         </View>;
       })}
 
@@ -699,7 +715,7 @@ export default function HomeScreen() {
         style={styles.virtualMouseSurface}
       /><View pointerEvents="none" style={[styles.virtualCursor, { left: Math.min(width - 1, mousePosition.x), top: Math.min(height - 1, mousePosition.y) }]}><PixelCursor mode={mouseCursorMode} /></View><SoundPressable soundDisabled accessibilityRole="button" accessibilityLabel={language === 'es' ? 'Desactivar ratón virtual' : 'Disable virtual mouse'} onPress={() => { setVirtualMouse(false); setMouseCursorMode('arrow'); }} style={styles.virtualMouseExit}><View style={styles.virtualMouseExitMark}><View style={[styles.virtualMouseExitStroke, styles.virtualMouseExitStrokeA]} /><View style={[styles.virtualMouseExitStroke, styles.virtualMouseExitStrokeB]} /></View><Text style={styles.virtualMouseExitText}>{language === 'es' ? 'Ratón' : 'Mouse'}</Text></SoundPressable></>}
 
-      {startOpen && <><View style={styles.startMenu}><View style={styles.startRail}><Text style={styles.startRailText}>Panes98 Plus!</Text></View><View style={styles.classicStartBody}>
+      {startOpen && <><View style={[styles.startMenu, themed.startMenu]}>{theme.assets.startMenu && <Image source={theme.assets.startMenu} resizeMode="stretch" style={StyleSheet.absoluteFill} />}<View style={[styles.startRail, themed.startRail]}><Text style={styles.startRailText}>Panes98 Plus!</Text></View><View style={styles.classicStartBody}>
         <StartRow icon={programsIcon} label={language === 'es' ? 'Programas' : 'Programs'} arrow selected={startSection === 'programs'} onPress={() => setStartSection(startSection === 'programs' ? null : 'programs')} />
         <StartRow icon={favoritesIcon} label={language === 'es' ? 'Favoritos' : 'Favorites'} arrow selected={startSection === 'favorites'} onPress={() => setStartSection(startSection === 'favorites' ? null : 'favorites')} />
         <StartRow icon={documentsIcon} label={language === 'es' ? 'Documentos' : 'Documents'} arrow selected={startSection === 'documents'} onPress={() => setStartSection(startSection === 'documents' ? null : 'documents')} />
@@ -710,7 +726,7 @@ export default function HomeScreen() {
         <View style={styles.classicDivider} />
         <StartRow icon={logoffStartIcon} label={language === 'es' ? `Cerrar sesión de ${userName}…` : `Log Off ${userName}…`} onPress={() => { setOpened([]); setOrder([]); setStartOpen(false); setHelperOpen(true); setLoggedIn(false); setPassword(''); }} />
         <StartRow icon={shutdownIcon} label={language === 'es' ? 'Apagar…' : 'Shut Down…'} onPress={() => { setStartOpen(false); setSessionDialog(true); }} />
-      </View></View>{startSection && <View style={styles.startSubmenu}><ScrollView contentContainerStyle={styles.startSubContent}>
+      </View></View>{startSection && <View style={[styles.startSubmenu, themed.startMenu]}><ScrollView contentContainerStyle={styles.startSubContent}>
         {startSection === 'programs' && <>{hubApps.filter((app) => app.desktop !== false || app.startMenu).map((app) => <StartAppRow key={app.id} app={app} language={language} onPress={() => openApp(app.id)} />)}{installedVbApps.map((app) => <StartVbAppRow key={`vb-${app.id}`} app={app} onPress={() => { requestVbAppRun(app.id); openApp('vb-runtime'); }} />)}</>}
         {startSection === 'favorites' && (['browser', 'music', 'mini-gpt'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
         {startSection === 'documents' && (['files', 'notepad', 'notes', 'pdf'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
@@ -718,13 +734,13 @@ export default function HomeScreen() {
         {startSection === 'find' && (['find', 'network'] as AppId[]).map((id) => <StartAppRow key={id} app={hubApps.find((app) => app.id === id)!} language={language} onPress={() => openApp(id)} />)}
       </ScrollView></View>}</>}
 
-      {desktopMenu && <View style={styles.desktopMenu}><SoundPressable onPress={() => { setDesktopIconCells({}); setDesktopMenu(false); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Organizar iconos' : 'Arrange Icons'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); cascadeWindows(); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Ventanas en cascada' : 'Cascade Windows'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); tileWindows(); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Ventanas en mosaico' : 'Tile Windows'}</Text></SoundPressable><SoundPressable onPress={() => { setOpened((items) => items.map((item) => ({ ...item, minimized: true }))); setDesktopMenu(false); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Minimizar todas las ventanas' : 'Minimize All Windows'}</Text></SoundPressable><View style={styles.menuDivider} /><SoundPressable onPress={() => { setDesktopMenu(false); setActivityTick((value) => value + 1); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Actualizar' : 'Refresh'}</Text></SoundPressable><Text style={[styles.desktopMenuItem, styles.disabledMenuItem]}>{language === 'es' ? 'Pegar' : 'Paste'}</Text><SoundPressable onPress={() => { setDesktopMenu(false); openApp('find'); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Buscar…' : 'Find…'}</Text></SoundPressable><View style={styles.menuDivider} /><SoundPressable onPress={() => { setDesktopMenu(false); openApp('files'); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Nuevo - Acceso directo' : 'New - Shortcut'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); openApp('settings'); }}><Text style={styles.desktopMenuItem}>{language === 'es' ? 'Propiedades' : 'Properties'}</Text></SoundPressable></View>}
+      {desktopMenu && <View style={[styles.desktopMenu, themed.startMenu]}><SoundPressable onPress={() => { setDesktopIconCells({}); setDesktopMenu(false); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Organizar iconos' : 'Arrange Icons'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); cascadeWindows(); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Ventanas en cascada' : 'Cascade Windows'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); tileWindows(); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Ventanas en mosaico' : 'Tile Windows'}</Text></SoundPressable><SoundPressable onPress={() => { setOpened((items) => items.map((item) => ({ ...item, minimized: true }))); setDesktopMenu(false); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Minimizar todas las ventanas' : 'Minimize All Windows'}</Text></SoundPressable><View style={styles.menuDivider} /><SoundPressable onPress={() => { setDesktopMenu(false); setActivityTick((value) => value + 1); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Actualizar' : 'Refresh'}</Text></SoundPressable><Text style={[styles.desktopMenuItem, styles.disabledMenuItem]}>{language === 'es' ? 'Pegar' : 'Paste'}</Text><SoundPressable onPress={() => { setDesktopMenu(false); openApp('find'); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Buscar…' : 'Find…'}</Text></SoundPressable><View style={styles.menuDivider} /><SoundPressable onPress={() => { setDesktopMenu(false); openApp('files'); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Nuevo - Acceso directo' : 'New - Shortcut'}</Text></SoundPressable><SoundPressable onPress={() => { setDesktopMenu(false); openApp('settings'); }}><Text style={[styles.desktopMenuItem, themed.text]}>{language === 'es' ? 'Propiedades' : 'Properties'}</Text></SoundPressable></View>}
 
-      <View style={styles.taskbar}><SoundPressable onPress={() => { setStartOpen((open) => !open); setHelperOpen(false); }} onLongPress={() => setSessionDialog(true)} style={[styles.startButton, startOpen && styles.taskActive]}><Image source={startIcon} style={styles.startMark} /><Text style={styles.startButtonText}>{language === 'es' ? 'Inicio' : 'Start'}</Text></SoundPressable><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tasks}>{opened.map(({ id, minimized }) => { const app = hubApps.find((item) => item.id === id)!; const copy = appCopy(app, language); const active = activeId === id && !minimized; return <SoundPressable key={id} onPress={() => active ? minimize(id) : focus(id)} style={[styles.task, active && styles.taskActive]}><PixelIcon id={id} size={18} /><Text numberOfLines={1} style={styles.taskText}>{copy.shortTitle}</Text></SoundPressable>; })}</ScrollView><View style={styles.trayCluster}><SoundPressable accessibilityRole="button" accessibilityLabel={powerState.batteryLevel >= 0 ? `${language === 'es' ? 'Batería' : 'Battery'} ${Math.round(powerState.batteryLevel * 100)}%` : (language === 'es' ? 'Batería no disponible' : 'Battery unavailable')} onPress={() => openApp('task-manager')} style={styles.batteryTrayButton}><BatteryTrayIcon power={powerState} /><Text style={styles.batteryTrayText}>{powerState.batteryLevel >= 0 ? `${Math.round(powerState.batteryLevel * 100)}%` : '--'}</Text></SoundPressable><SoundPressable onPress={() => { setVolumeOpen((value) => !value); setCalendarOpen(false); }} style={styles.trayIconButton}><Image source={systemVolume.muted ? volumeMutedIcon : volumeIcon} style={styles.volumeTrayIcon} /></SoundPressable><SoundPressable onPress={() => setHelperOpen((open) => !open)} style={styles.trayIconButton}><PixelIcon id="helper" size={18} /></SoundPressable><TrayClock onPress={toggleCalendar} /></View></View>
+      <View style={[styles.taskbar, themed.taskbar]}>{theme.assets.taskbar && <Image source={theme.assets.taskbar} resizeMode="stretch" style={StyleSheet.absoluteFill} />}<SoundPressable onPress={() => { setStartOpen((open) => !open); setHelperOpen(false); }} onLongPress={() => setSessionDialog(true)} style={[styles.startButton, themed.control, startOpen && styles.taskActive]}><Image source={startIcon} style={styles.startMark} /><Text style={[styles.startButtonText, themed.text]}>{language === 'es' ? 'Inicio' : 'Start'}</Text></SoundPressable><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tasks}>{opened.map(({ id, minimized }) => { const app = hubApps.find((item) => item.id === id)!; const copy = appCopy(app, language); const active = activeId === id && !minimized; return <SoundPressable key={id} onPress={() => active ? minimize(id) : focus(id)} style={[styles.task, themed.control, active && styles.taskActive]}><PixelIcon id={id} size={18} /><Text numberOfLines={1} style={[styles.taskText, themed.text]}>{copy.shortTitle}</Text></SoundPressable>; })}</ScrollView><View style={[styles.trayCluster, themed.inset, themed.surface]}><SoundPressable accessibilityRole="button" accessibilityLabel={powerState.batteryLevel >= 0 ? `${language === 'es' ? 'Batería' : 'Battery'} ${Math.round(powerState.batteryLevel * 100)}%` : (language === 'es' ? 'Batería no disponible' : 'Battery unavailable')} onPress={() => openApp('task-manager')} style={styles.batteryTrayButton}><BatteryTrayIcon power={powerState} /><Text style={[styles.batteryTrayText, themed.text]}>{powerState.batteryLevel >= 0 ? `${Math.round(powerState.batteryLevel * 100)}%` : '--'}</Text></SoundPressable><SoundPressable onPress={() => { setVolumeOpen((value) => !value); setCalendarOpen(false); }} style={styles.trayIconButton}><Image source={systemVolume.muted ? volumeMutedIcon : volumeIcon} style={styles.volumeTrayIcon} /></SoundPressable><SoundPressable onPress={() => setHelperOpen((open) => !open)} style={styles.trayIconButton}><PixelIcon id="helper" size={18} /></SoundPressable><TrayClock onPress={toggleCalendar} /></View></View>
       {volumeOpen && <View style={styles.volumePopup}><Text style={styles.volumeTitleText}>{language === 'es' ? 'Volumen' : 'Volume'}</Text><SoundPressable onLayout={(event) => setVolumeTrackHeight(event.nativeEvent.layout.height)} onPress={(event) => { if (volumeTrackHeight > 0) setSystemVolume({ level: 1 - Math.max(0, Math.min(1, event.nativeEvent.locationY / volumeTrackHeight)), muted: false }); }} style={styles.volumeTrack}><View pointerEvents="none" style={styles.volumeScaleFrame}><View style={styles.volumeScale}>{Array.from({ length: 11 }, (_, index) => <View key={index} style={styles.volumeTickRow}><View style={styles.volumeTick} /><View style={styles.volumeTick} /></View>)}</View><View style={styles.volumeRail} /></View><View pointerEvents="none" style={[styles.volumeSlider, { top: Math.max(0, (1 - (systemVolume.muted ? 0 : systemVolume.level)) * Math.max(0, volumeTrackHeight - 25)) }]} /></SoundPressable><SoundPressable onPress={() => setSystemVolume({ muted: !systemVolume.muted })} style={styles.muteRow}><View style={styles.muteCheck}>{systemVolume.muted && <Text style={styles.muteCheckText}>x</Text>}</View><Text style={styles.muteLabel}>{language === 'es' ? 'Silencio' : 'Mute'}</Text></SoundPressable></View>}
       {calendarOpen && <CalendarPopup language={language} onClose={() => setCalendarOpen(false)} />}
       {runOpen && <View style={styles.runShade}><View style={styles.runDialog}>
-        <LinearGradient colors={['#000080', '#0649ad', '#75a0df']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.runTitleBar}><Image source={runStartIcon} style={styles.runTitleIcon} /><Text style={styles.runTitleText}>{language === 'es' ? 'Ejecutar' : 'Run'}</Text><SoundPressable onPress={() => setRunOpen(false)} style={styles.control}><WindowGlyph kind="close" /></SoundPressable></LinearGradient>
+        <LinearGradient colors={[theme.colors.activeTitleStart, theme.colors.activeTitleEnd]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.runTitleBar}><Image source={runStartIcon} style={styles.runTitleIcon} /><Text style={[styles.runTitleText, themed.titleText]}>{language === 'es' ? 'Ejecutar' : 'Run'}</Text><SoundPressable onPress={() => setRunOpen(false)} style={[styles.control, themed.control]}><WindowGlyph kind="close" /></SoundPressable></LinearGradient>
         <View style={styles.runCopyRow}><Image source={runStartIcon} style={styles.runLargeIcon} /><Text style={styles.runCopy}>{language === 'es' ? 'Escriba el nombre de un programa, carpeta, documento o recurso de Internet y Windows lo abrirá.' : 'Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.'}</Text></View>
         <View style={styles.runInputRow}><Text style={styles.runLabel}>{language === 'es' ? 'Abrir:' : 'Open:'}</Text><ProxyTextInput value={runCommand} onChangeText={(value) => { setRunCommand(value); setRunError(''); }} onProxySubmitText={executeRun} onSubmitEditing={executeRun} autoCapitalize="none" autoCorrect={false} returnKeyType="go" style={styles.runInput} /></View>
         {!!runError && <Text style={styles.runError}>{runError}</Text>}
@@ -737,6 +753,24 @@ export default function HomeScreen() {
     </View>
     {Platform.OS === 'ios' && <InputAccessoryView nativeID={IOS_KEYBOARD_ACCESSORY_ID} backgroundColor="#c0c0c0"><View style={styles.keyboardToolbar}><Text style={styles.keyboardHint}>{language === 'es' ? 'TECLADO' : 'KEYBOARD'}</Text><SoundPressable accessibilityRole="button" accessibilityLabel={language === 'es' ? 'Ocultar teclado' : 'Hide keyboard'} onPress={Keyboard.dismiss} style={styles.keyboardDone}><Text style={styles.keyboardDoneText}>{language === 'es' ? 'Ocultar' : 'Hide'}</Text><View style={styles.keyboardDownArrow} /></SoundPressable></View></InputAccessoryView>}
   </SafeAreaView>;
+}
+
+function createThemedStyles(theme: DesktopTheme) {
+  return StyleSheet.create({
+    desktop: { backgroundColor: theme.colors.desktop },
+    window: { ...raisedBevel(theme), backgroundColor: theme.colors.surface, borderRadius: theme.metrics.windowRadius },
+    titleBar: { height: theme.metrics.titleBarHeight, borderTopLeftRadius: Math.max(0, theme.metrics.windowRadius - 2), borderTopRightRadius: Math.max(0, theme.metrics.windowRadius - 2) },
+    titleText: { color: theme.colors.titleText },
+    control: { ...raisedBevel(theme), backgroundColor: theme.colors.surface, borderRadius: theme.metrics.controlRadius },
+    menu: { backgroundColor: theme.colors.menu },
+    text: { color: theme.colors.text },
+    windowBody: { ...insetBevel(theme), backgroundColor: theme.colors.field },
+    startMenu: { ...raisedBevel(theme), backgroundColor: theme.colors.menu, borderRadius: theme.metrics.windowRadius },
+    startRail: { backgroundColor: theme.colors.startRail },
+    taskbar: { backgroundColor: theme.colors.taskbar, borderTopColor: theme.colors.highlight },
+    inset: { ...insetBevel(theme) },
+    surface: { backgroundColor: theme.colors.surface },
+  });
 }
 
 const styles = StyleSheet.create({

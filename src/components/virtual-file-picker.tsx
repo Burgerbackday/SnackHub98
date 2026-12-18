@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { AppLanguage } from '../apps/catalog';
+import { insetBevel, raisedBevel, useDesktopTheme } from '../theme/desktop-theme';
 
 const root = new Directory(Paths.document, 'Win98C');
 const folderIcon = require('../../assets/icons/win98/files/folder.png');
@@ -31,6 +32,7 @@ export function VirtualFilePicker({ visible, language, title, extensions, multip
   onPick?: (file: VirtualPickedFile) => void;
   onPickMany?: (files: VirtualPickedFile[]) => void;
 }) {
+  const { theme } = useDesktopTheme();
   const es = language === 'es';
   const [directory, setDirectory] = useState<Directory>(() => ensureRoot());
   const [selected, setSelected] = useState<string[]>([]);
@@ -74,18 +76,18 @@ export function VirtualFilePicker({ visible, language, title, extensions, multip
   // builds that can abort in _UIFullscreenPresentationController while it
   // negotiates mixed orientations.
   return <View style={styles.modalLayer}>
-    <View style={styles.shade}><View style={styles.dialog}>
-      <View style={styles.titleBar}><Text numberOfLines={1} style={styles.title}>{title ?? (es ? 'Abrir' : 'Open')}</Text><SoundPressable onPress={closePicker} style={styles.close}><Text style={styles.closeText}>X</Text></SoundPressable></View>
-      <View style={styles.location}><Text style={styles.label}>{es ? 'Buscar en:' : 'Look in:'}</Text><View style={styles.pathBox}><Text numberOfLines={1} style={styles.path}>{windowsPath(directory)}</Text></View><SoundPressable disabled={windowsPath(directory) === 'C:\\'} onPress={goUp} style={styles.smallButton}><Text style={styles.buttonText}>..</Text></SoundPressable></View>
-      <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
+    <View style={styles.shade}><View style={[styles.dialog, raisedBevel(theme), { backgroundColor: theme.colors.surface, borderRadius: theme.metrics.windowRadius }]}>
+      <View style={[styles.titleBar, { minHeight: theme.metrics.titleBarHeight, backgroundColor: theme.colors.activeTitleStart }]}><Text numberOfLines={1} style={[styles.title, { color: theme.colors.titleText }]}>{title ?? (es ? 'Abrir' : 'Open')}</Text><SoundPressable onPress={closePicker} style={[styles.close, raisedBevel(theme), { backgroundColor: theme.colors.surface, borderRadius: theme.metrics.controlRadius }]}><Text style={[styles.closeText, { color: theme.colors.text }]}>X</Text></SoundPressable></View>
+      <View style={styles.location}><Text style={[styles.label, { color: theme.colors.text }]}>{es ? 'Buscar en:' : 'Look in:'}</Text><View style={[styles.pathBox, insetBevel(theme), { backgroundColor: theme.colors.field }]}><Text numberOfLines={1} style={[styles.path, { color: theme.colors.text }]}>{windowsPath(directory)}</Text></View><SoundPressable disabled={windowsPath(directory) === 'C:\\'} onPress={goUp} style={[styles.smallButton, raisedBevel(theme)]}><Text style={[styles.buttonText, { color: theme.colors.text }]}>..</Text></SoundPressable></View>
+      <ScrollView style={[styles.list, insetBevel(theme), { backgroundColor: theme.colors.field }]} contentContainerStyle={styles.listContent}>
         {entries.map((item) => {
           const folder = item instanceof Directory;
           const source = folder ? folderIcon : (item as File).extension.toLowerCase() === '.pdf' ? pdfIcon : documentIcon;
-          return <SoundPressable key={item.uri} onPress={() => folder ? (setSelected([]), setDirectory(item as Directory)) : chooseFile(item as File)} style={[styles.entry, selected.includes(item.uri) && styles.entrySelected]}><Image source={source} style={styles.icon} /><Text numberOfLines={1} style={[styles.entryName, selected.includes(item.uri) && styles.entryNameSelected]}>{item.name}</Text></SoundPressable>;
+          return <SoundPressable key={item.uri} onPress={() => folder ? (setSelected([]), setDirectory(item as Directory)) : chooseFile(item as File)} style={[styles.entry, selected.includes(item.uri) && { backgroundColor: theme.colors.selection }]}><Image source={source} style={styles.icon} /><Text numberOfLines={1} style={[styles.entryName, { color: theme.colors.text }, selected.includes(item.uri) && { color: theme.colors.selectionText }]}>{item.name}</Text></SoundPressable>;
         })}
         {!entries.length && <Text style={styles.empty}>{es ? 'No hay archivos compatibles en esta carpeta.' : 'No compatible files in this folder.'}</Text>}
       </ScrollView>
-      <View style={styles.footer}><Text style={styles.hint}>{multiple ? (es ? `${selected.length} archivo(s) seleccionado(s).` : `${selected.length} file(s) selected.`) : (es ? 'Selecciona un archivo del disco virtual C:.' : 'Select a file from the virtual C: drive.')}</Text>{multiple && <SoundPressable disabled={!selected.length} onPress={confirmMany} style={[styles.button, !selected.length && styles.disabled]}><Text style={styles.buttonText}>{es ? 'Abrir' : 'Open'}</Text></SoundPressable>}<SoundPressable onPress={closePicker} style={styles.button}><Text style={styles.buttonText}>{es ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View>
+      <View style={styles.footer}><Text style={[styles.hint, { color: theme.colors.mutedText }]}>{multiple ? (es ? `${selected.length} archivo(s) seleccionado(s).` : `${selected.length} file(s) selected.`) : (es ? 'Selecciona un archivo del disco virtual C:.' : 'Select a file from the virtual C: drive.')}</Text>{multiple && <SoundPressable disabled={!selected.length} onPress={confirmMany} style={[styles.button, raisedBevel(theme), !selected.length && styles.disabled]}><Text style={[styles.buttonText, { color: theme.colors.text }]}>{es ? 'Abrir' : 'Open'}</Text></SoundPressable>}<SoundPressable onPress={closePicker} style={[styles.button, raisedBevel(theme)]}><Text style={[styles.buttonText, { color: theme.colors.text }]}>{es ? 'Cancelar' : 'Cancel'}</Text></SoundPressable></View>
     </View></View>
   </View>;
 }
