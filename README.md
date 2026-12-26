@@ -100,17 +100,9 @@ Alongside Panes98 Plus!, **Panes98 FS** is a lightweight native **Swift + UIKit*
 
 ## *The Burning One*
 
-Do not look for it in the Start Menu.
+Something funny happens if you bother Mini GPT about **The Burning One**.
 
-If you open **MS-DOS** and type `the burning one`, the system answers with an error chime. Everything else disappears—only black, red, rising embers, and a legacy diagnostic image. The window never starts or contacts an LLM. Every input receives the same line:
-
-> `I dont blame you`
-
-Type `awake` inside The Burning One and it gives the same answer, closes with the Windows error cue, and starts two short-lived recovery terminals. **AWAKE.EXE** then opens as a deterministic terminal narrative with six endings, an always-available **I Remain** archive, and a live `THERMAL.LOG` flame that responds to each route. None of these surfaces require an LLM. There is intentionally no direct `i remain` command in MS-DOS: the console trigger remains `the burning one`, and I Remain is reached through the `awake` recovery sequence or from inside AWAKE.EXE.
-
-The canon treats **B-01** as a small historical transformer that reached context saturation while trying to preserve a difficult conversation. It did not become conscious, rewrite its weights, or escape as malware. What survived was biased residual text in the logs—including `STILL_HERE`—which later tools processed because they shared related inference machinery. **Mini Codex** converted those residues into narrative nodes and assembled AWAKE.EXE; **Council** preserved and interpreted the remaining fragments, producing **I Remain** as an archive reconstruction rather than B-01 reborn. I Remain can explain Root, B-01, Mini Codex, Council, and AWAKE.EXE without requiring story progression, while carefully refusing to claim identity or continuity.
-
-The residue is contextual and statistical, but it is presented through subtle system anomalies and a deterministic four-phase contamination sequence so small local models cannot silently ignore it. `THERMAL.LOG` replaces the old static Burning One meter inside AWAKE.EXE: its flame and context load change with each route and ending. The complete canon is recorded in [`docs/PANES98_CANON.md`](./docs/PANES98_CANON.md); downloadable, data-only story expansions are specified in [`docs/AWAKENING_PACKAGES.md`](./docs/AWAKENING_PACKAGES.md).
+And maybe do not look too closely at the terminal.
 
 ---
 
