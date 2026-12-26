@@ -10,13 +10,16 @@ import type { AiEngineMode } from '../lib/network-config';
 import { ClassicMenuBar } from '../components/classic-menu-bar';
 import { VirtualFilePicker } from '../components/virtual-file-picker';
 import type { AppId, AppLanguage } from './catalog';
+import { anomalyPhaseResponse, nextAnomalyExposure } from '../lib/burning-one-anomaly';
+import { playSystemSound } from '../lib/system-sounds';
 
 type DisplayMessage = LocalChatMessage & { id: number; imageUri?: string; imageName?: string };
 
-export function MiniGptApp({ language, openApp, experimentalTextEngine, aiEngineMode, lanEndpoint }: { language: AppLanguage; openApp: (id: AppId) => void; experimentalTextEngine: boolean; aiEngineMode: AiEngineMode; lanEndpoint: string }) {
+export function MiniGptApp({ language, openApp, endTask, experimentalTextEngine, aiEngineMode, lanEndpoint }: { language: AppLanguage; openApp: (id: AppId) => void; endTask: (id: AppId) => void; experimentalTextEngine: boolean; aiEngineMode: AiEngineMode; lanEndpoint: string }) {
   const es = language === 'es';
   const scroll = useRef<ScrollView>(null);
   const nextId = useRef(2);
+  const anomalyExposure = useRef(0);
   const [messages, setMessages] = useState<DisplayMessage[]>([{ id: 1, role: 'assistant', content: es ? 'Hola. Soy Mini GPT con Qwen Vision. Puedes escribirme o adjuntar una imagen.' : 'Hello. I am Mini GPT with Qwen Vision. You can write to me or attach an image.' }]);
   const [draft, setDraft] = useState('');
   const localEngine = aiEngineMode !== 'lan';
@@ -28,18 +31,30 @@ export function MiniGptApp({ language, openApp, experimentalTextEngine, aiEngine
   const [imageUri, setImageUri] = useState<string>();
   const [imageName, setImageName] = useState<string>();
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [memoryError, setMemoryError] = useState(false);
 
   useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 20); }, [messages, thinking]);
 
   const send = async () => {
     const content = draft.trim() || (imageUri ? (es ? 'Describe y analiza esta imagen.' : 'Describe and analyze this image.') : '');
     if (!content || thinking) return;
+    if (locked) { void playSystemSound('error'); setMemoryError(true); return; }
     const attachedUri = imageUri;
     const userMessage: DisplayMessage = { id: nextId.current++, role: 'user', content, imageUri: attachedUri, imageName };
     const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages); setDraft(''); setImageUri(undefined); setImageName(undefined); setError(''); setThinking(true); setLoadProgress(0);
+    const exposure = nextAnomalyExposure(anomalyExposure.current, content);
+    anomalyExposure.current = exposure;
+    setMessages(nextMessages); setDraft(''); setImageUri(undefined); setImageName(undefined); setError(''); setLoadProgress(0);
+    const anomalyResponse = anomalyPhaseResponse(exposure, language);
+    if (anomalyResponse) {
+      setMessages([...nextMessages, { id: nextId.current++, role: 'assistant', content: anomalyResponse }]);
+      if (exposure >= 4) setLocked(true);
+      return;
+    }
+    setThinking(true);
     try {
-      const answer = await runMiniChat({ endpoint: localEngine ? 'local://qwen3-vl-2b' : endpoint, model: 'qwen3-vl:2b', language, messages: nextMessages.map(({ role, content: text }) => ({ role, content: text })), imageUri: attachedUri, onLoadProgress: setLoadProgress });
+      const answer = await runMiniChat({ endpoint: localEngine ? 'local://qwen3-vl-2b' : endpoint, model: 'qwen3-vl:2b', language, messages: nextMessages.map(({ role, content: text }) => ({ role, content: text })), imageUri: attachedUri, onLoadProgress: setLoadProgress, anomalyExposure: exposure });
       setMessages((items) => [...items, { id: nextId.current++, role: 'assistant', content: answer || (es ? 'No pude formular una respuesta.' : 'I could not form a response.') }]);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -47,6 +62,8 @@ export function MiniGptApp({ language, openApp, experimentalTextEngine, aiEngine
   };
 
   const clear = () => {
+    anomalyExposure.current = 0;
+    setLocked(false); setMemoryError(false);
     setMessages([{ id: nextId.current++, role: 'assistant', content: es ? 'Conversación nueva. ¿En qué estás pensando?' : 'New conversation. What are you thinking about?' }]);
     setError('');
     setImageUri(undefined); setImageName(undefined);
@@ -92,6 +109,7 @@ export function MiniGptApp({ language, openApp, experimentalTextEngine, aiEngine
     <View style={styles.composer}><SoundPressable disabled={thinking || Platform.OS === 'web'} onPress={attachImage} style={[styles.attach, (thinking || Platform.OS === 'web') && styles.disabled]}><Text style={styles.attachText}>IMG</Text></SoundPressable><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} multiline value={draft} onChangeText={setDraft} editable={!thinking} placeholder={es ? 'Escribe o adjunta una imagen…' : 'Type or attach an image…'} placeholderTextColor="#777" style={styles.input} onSubmitEditing={() => void send()} blurOnSubmit /><SoundPressable disabled={(!draft.trim() && !imageUri) || thinking} onPress={() => void send()} style={[styles.send, ((!draft.trim() && !imageUri) || thinking) && styles.disabled]}><Text style={styles.sendText}>{es ? 'Enviar >' : 'Send >'}</Text></SoundPressable></View>
     <View style={styles.status}><Text numberOfLines={1} style={styles.statusText}>{thinking ? (es ? 'Generando respuesta…' : 'Generating response…') : `${messages.length} ${es ? 'mensaje(s) · contexto reciente: 8' : 'message(s) · recent context: 8'}`}</Text><Text style={styles.statusText}>{aiEngineMode === 'lan' ? 'LAN WRAPPER' : experimentalTextEngine ? 'Qwen2.5 3B / VL 2B' : 'Qwen3-VL 2B'}</Text></View>
     <VirtualFilePicker visible={imagePickerOpen} language={language} title={es ? 'Adjuntar imagen desde C:\\' : 'Attach Image from C:\\'} extensions={['.png', '.jpg', '.jpeg', '.webp', '.heic']} onCancel={() => setImagePickerOpen(false)} onPick={(picked) => { setImagePickerOpen(false); setImageUri(picked.uri); setImageName(picked.name); setError(''); }} />
+    {memoryError && <View style={styles.memoryShade}><View style={styles.memoryDialog}><View style={styles.memoryTitle}><Text style={styles.memoryTitleText}>{es ? 'Mini GPT — Error de memoria' : 'Mini GPT — Memory Error'}</Text></View><View style={styles.memoryBody}><View style={styles.memoryIcon}><Text style={styles.memoryIconText}>!</Text></View><Text style={styles.memoryCopy}>{es ? 'El programa ha desbordado su memoria disponible y debe cerrarse. Inicie una nueva conversación.' : 'The program exceeded its available memory and must close. Start a new conversation.'}</Text></View><SoundPressable onPress={() => { setMemoryError(false); endTask('mini-gpt'); }} style={styles.memoryOk}><Text style={styles.memoryOkText}>{es ? 'Aceptar' : 'OK'}</Text></SoundPressable></View></View>}
   </View>;
 }
 
@@ -100,4 +118,5 @@ const inset = { borderTopWidth: 2, borderLeftWidth: 2, borderTopColor: '#808080'
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#c0c0c0' }, header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 9, padding: 7, backgroundColor: '#d4d0c8', borderBottomWidth: 1, borderBottomColor: '#808080' }, robot: { ...bevel, width: 43, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: '#c0c0c0' }, robotFace: { color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 15 }, headerCopy: { flex: 1 }, product: { color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 16 }, subtitle: { color: '#333', fontFamily: 'MSW98UI', fontSize: 10 }, led: { width: 11, height: 11, borderWidth: 1, borderColor: '#404040', backgroundColor: '#168c36' }, ledBusy: { backgroundColor: '#e3b31a' }, toolbar: { minHeight: 25, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, borderBottomWidth: 1, borderBottomColor: '#808080' }, toolButton: { ...bevel, paddingHorizontal: 7, paddingVertical: 4 }, toolPressed: { ...inset }, toolText: { color: '#111', fontFamily: 'MSW98UI', fontSize: 10 }, engineLabel: { color: '#333', fontFamily: 'MSW98UI', fontSize: 9 }, engineBadge: { marginLeft: 'auto', paddingHorizontal: 5, color: '#075c16', fontFamily: 'MSW98UIBold', fontSize: 9 }, settings: { ...inset, margin: 4, padding: 7, gap: 5, backgroundColor: '#d4d0c8' }, settingsTitle: { color: '#111', fontFamily: 'MSW98UIBold', fontSize: 11 }, engineRow: { flexDirection: 'row', gap: 4 }, choice: { ...bevel, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7, paddingVertical: 5 }, choiceActive: { ...inset, backgroundColor: '#aaa' }, radio: { width: 12, height: 12, alignItems: 'center', justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#222', backgroundColor: '#fff' }, radioDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#111' }, choiceText: { color: '#111', fontFamily: 'MSW98UI', fontSize: 10 }, fieldLabel: { color: '#111', fontFamily: 'MSW98UI', fontSize: 10 }, endpoint: { ...inset, minHeight: 27, paddingHorizontal: 5, color: '#111', backgroundColor: '#fff', fontFamily: 'MSW98UI', fontSize: 10 }, transcript: { flex: 1, margin: 4, ...inset, backgroundColor: '#fff' }, transcriptContent: { padding: 7, gap: 7 }, message: { maxWidth: '88%', padding: 6 }, assistantMessage: { alignSelf: 'flex-start', backgroundColor: '#ffffe1', borderWidth: 1, borderColor: '#b8b870' }, userMessage: { alignSelf: 'flex-end', backgroundColor: '#dce8ff', borderWidth: 1, borderColor: '#7890b8' }, messageAuthor: { marginBottom: 3, color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 9 }, messageText: { color: '#111', fontFamily: 'MSW98UI', fontSize: 11, lineHeight: 15 }, thinkingText: { color: '#555', fontFamily: 'MSW98UI', fontSize: 11, fontStyle: 'italic' }, errorBox: { marginHorizontal: 4, padding: 5, backgroundColor: '#fff0f0', borderWidth: 1, borderColor: '#a00000' }, error: { color: '#a00000', fontFamily: 'MSW98UI', fontSize: 10 }, composer: { minHeight: 62, flexDirection: 'row', alignItems: 'stretch', gap: 5, padding: 4 }, input: { ...inset, flex: 1, minHeight: 52, maxHeight: 92, padding: 6, color: '#111', backgroundColor: '#fff', fontFamily: 'MSW98UI', fontSize: 11, textAlignVertical: 'top' }, send: { ...bevel, minWidth: 67, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: '#c0c0c0' }, sendText: { color: '#111', fontFamily: 'MSW98UIBold', fontSize: 11 }, status: { height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 5, ...inset }, statusText: { color: '#333', fontFamily: 'MSW98UI', fontSize: 9 }, disabled: { opacity: 0.45 },
   messageImage: { width: 210, height: 130, marginBottom: 5, backgroundColor: '#000' }, imageCaption: { marginTop: 3, color: '#555', fontFamily: 'MSW98UI', fontSize: 8 }, attachment: { ...inset, minHeight: 39, marginHorizontal: 4, padding: 3, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#d4d0c8' }, attachmentThumb: { width: 34, height: 30, backgroundColor: '#fff' }, attachmentName: { flex: 1, color: '#111', fontFamily: 'MSW98UI', fontSize: 9 }, webButton: { ...bevel, minHeight: 27, justifyContent: 'center', paddingHorizontal: 6, backgroundColor: '#c0c0c0' }, webButtonText: { color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 8 }, removeAttachment: { ...bevel, width: 25, height: 25, alignItems: 'center', justifyContent: 'center' }, closeShape: { width: 14, height: 14 }, closeStroke: { position: 'absolute', left: 6, top: 0, width: 2, height: 14, backgroundColor: '#111' }, closeA: { transform: [{ rotate: '45deg' }] }, closeB: { transform: [{ rotate: '-45deg' }] }, attach: { ...bevel, width: 43, alignItems: 'center', justifyContent: 'center', backgroundColor: '#c0c0c0' }, attachText: { color: '#000080', fontFamily: 'MSW98UIBold', fontSize: 9 },
+  memoryShade: { ...StyleSheet.absoluteFill, zIndex: 200, alignItems: 'center', justifyContent: 'center', padding: 12, backgroundColor: 'rgba(0,0,0,.26)' }, memoryDialog: { width: 330, maxWidth: '96%', padding: 3, backgroundColor: '#c0c0c0', ...bevel }, memoryTitle: { minHeight: 24, justifyContent: 'center', paddingHorizontal: 5, backgroundColor: '#000080' }, memoryTitleText: { color: '#fff', fontFamily: 'MSW98UIBold', fontSize: 10 }, memoryBody: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 }, memoryIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#f2d21c', borderWidth: 2, borderColor: '#111' }, memoryIconText: { color: '#111', fontFamily: 'MSW98UIBold', fontSize: 22 }, memoryCopy: { flex: 1, color: '#111', fontFamily: 'MSW98UI', fontSize: 10, lineHeight: 14 }, memoryOk: { ...bevel, alignSelf: 'center', minWidth: 82, minHeight: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 8, backgroundColor: '#c0c0c0' }, memoryOkText: { color: '#111', fontFamily: 'MSW98UIBold', fontSize: 10 },
 });

@@ -1,33 +1,42 @@
 import SwiftUI
+import WatchKit
 
 enum MiniApp: String, CaseIterable, Identifiable {
-    case files, miniGPT, terminal, timer, counter, notes, music, visualizers, council, settings
+    case today, files, outlook, recorder, calculator, clock, notes, music, find, tasks, terminal, games, system, settings
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .files: "My Computer"
-        case .miniGPT: "Mini GPT"
-        case .terminal: "MS-DOS"
-        case .timer: "Timer"
-        case .counter: "Counter"
+        case .today: "Pocket Today"
+        case .files: "CE Explorer"
+        case .outlook: "Pocket Outlook"
+        case .recorder: "Voice Recorder"
+        case .calculator: "Calculator"
+        case .clock: "World Clock"
         case .notes: "Notes"
-        case .music: "Winamp"
-        case .visualizers: "Visualizers"
-        case .council: "Council"
+        case .music: "Pocket Winamp"
+        case .find: "Find Files"
+        case .tasks: "TASKMAN.EXE"
+        case .terminal: "CMD.EXE"
+        case .games: "Pocket Games"
+        case .system: "System"
         case .settings: "Control Panel"
         }
     }
     var icon: String {
         switch self {
+        case .today: "start"
         case .files: "computer"
-        case .miniGPT: "mini-gpt"
-        case .terminal: "ms-dos"
-        case .timer: "clock"
-        case .counter: "calculator"
+        case .outlook: "calendar"
+        case .recorder: "sound-recorder"
+        case .calculator: "calculator"
+        case .clock: "clock"
         case .notes: "notepad"
         case .music: "winamp"
-        case .visualizers: "media-player"
-        case .council: "conference"
+        case .find: "find"
+        case .tasks: "task-manager"
+        case .terminal: "ms-dos"
+        case .games: "minesweeper"
+        case .system: "system"
         case .settings: "control-panel"
         }
     }
@@ -49,6 +58,7 @@ struct DesktopView: View {
     @State private var topZ = 1
     @State private var desktopPage = 0
     @EnvironmentObject private var bridge: WatchBridge
+    @AppStorage("ceTheme") private var ceTheme = "Standard CE"
 
     private let taskbarHeight: CGFloat = 23
 
@@ -95,6 +105,7 @@ struct DesktopView: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
             .onTapGesture { startOpen = false }
         }
+        .id(ceTheme)
         .containerBackground(Win98.desktop.gradient, for: .navigation)
     }
 
@@ -162,8 +173,8 @@ struct DesktopView: View {
             HStack(spacing: 4) {
                 Text("98").font(Win98.font(12, bold: true)).foregroundStyle(.white).frame(width: 22, height: 22).background(Win98.navy)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Snack Hub").font(Win98.font(9, bold: true))
-                    Text(bridge.status).font(Win98.font(6)).foregroundStyle(.gray)
+                    Text("Panes CE").font(Win98.font(9, bold: true))
+                    Text("ACTIVESYNC: \(bridge.status)").font(Win98.font(6)).foregroundStyle(.gray)
                 }
             }.padding(2)
             ScrollView {
@@ -218,7 +229,7 @@ struct DesktopIcon: View {
     let app: MiniApp
     let action: () -> Void
     var body: some View {
-        Button(action: action) {
+        Button(action: { WKInterfaceDevice.current().play(.click); action() }) {
             VStack(spacing: 1) {
                 WinBitmap(name: app.icon).scaledToFit().frame(width: 25, height: 25)
                 Text(app.title).font(Win98.font(7)).foregroundStyle(.white).multilineTextAlignment(.center).lineLimit(2).shadow(color: .black, radius: 0, x: 1, y: 1)

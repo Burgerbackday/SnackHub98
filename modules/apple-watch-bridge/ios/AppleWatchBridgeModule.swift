@@ -100,7 +100,8 @@ private final class WatchSessionManager: NSObject, WCSessionDelegate {
     case "music.play", "music.pause", "music.stop", "music.next", "music.previous":
       onAction?(message, queued)
       return musicReply(action: action)
-    case "files.open", "gpt.prompt", "terminal.command", "council.start":
+    case "files.open", "gpt.prompt", "terminal.command", "council.start",
+         "sync.now", "system.reboot", "system.memory", "task.refresh", "task.end":
       onAction?(message, queued)
       return ["ok": true, "text": queued ? "REQUEST QUEUED" : "OPENING ON IPHONE", "action": action]
     default:

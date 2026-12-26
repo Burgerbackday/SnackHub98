@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { Alert, PanResponder, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioSampleListener, type AudioSample } from 'expo-audio';
 import { Directory, File, Paths } from 'expo-file-system';
-import { onMediaOpen, setMediaOpenTarget } from '../lib/media-events';
+import { onMediaOpen } from '../lib/media-events';
 import { getSystemVolume, setSystemVolume, subscribeSystemVolume } from '../lib/system-volume';
 import { getWinampAutoEqMode, recommendDeterministicWinampEq, subscribeWinampAutoEqMode, type WinampAutoEqMode, type WinampEqAnalysis } from '../lib/winamp-equalizer';
 import { getWinampSkin, subscribeWinampSkin, useBaseWinampSkin, type WinampSkinKey } from '../lib/winamp-skins';
@@ -15,12 +15,14 @@ import type { NormalizedSkin, SkinBitmapKey } from './winamp-lab/types';
 import type { AppId, AppLanguage } from './catalog';
 import { subscribeWinampRemoteActions } from '../lib/winamp-remote-events';
 import { updateWatchMusicState } from 'apple-watch-bridge';
+import { VirtualFilePicker } from '../components/virtual-file-picker';
 
 type Kind = 'audio' | 'video';
 type Item = { name: string; uri: string; kind: Kind };
 type Point = { x: number; y: number };
 type PanelId = 'main' | 'eq' | 'playlist';
 type PlaylistMenu = 'add' | 'remove' | 'select' | 'misc' | 'list' | null;
+type FilePickerMode = 'replace' | 'append' | null;
 const W = 275, MAIN_H = 116, EQ_H = 116, PL_H = 205, PLAYER_H = 441, BAND_COUNT = 20;
 const nativeEngineAvailable = isWinampAudioEngineAvailable();
 const emptyNativeState: WinampAudioState = { loaded: false, playing: false, ended: false, duration: 0, currentTime: 0, sampleRate: 0, channels: 0, format: '' };
@@ -69,6 +71,7 @@ export function MusicApp({ language, openApp, activeTask = false, hidden, onActi
   const [autoEqMode, setAutoEqMode] = useState<WinampAutoEqMode>(getWinampAutoEqMode);
   const [presetMenu, setPresetMenu] = useState(false);
   const [playlistMenu, setPlaylistMenu] = useState<PlaylistMenu>(null), [selectedUris, setSelectedUris] = useState<Set<string>>(new Set());
+  const [filePickerMode, setFilePickerMode] = useState<FilePickerMode>(null);
   const [positions, setPositions] = useState<Record<PanelId, Point>>({ main: { x: 4, y: 4 }, eq: { x: 4, y: 120 }, playlist: { x: 4, y: 236 } });
   const [activePanel, setActivePanel] = useState<PanelId>('main');
   const handledEnd = useRef(false);
@@ -116,7 +119,7 @@ export function MusicApp({ language, openApp, activeTask = false, hidden, onActi
     handledEnd.current = true;
     if (repeat || index < items.length - 1) next();
   }, [index, items.length, nativeStatus.ended, repeat, shuffle]);
-  const openFiles = (mode: 'replace' | 'append' = 'replace') => { setMediaOpenTarget('winamp', mode); setPlaylistMenu(null); openApp('files'); };
+  const openFiles = (mode: 'replace' | 'append' = 'replace') => { setPlaylistMenu(null); setFilePickerMode(mode); };
   const toggle = () => { if (!current) return openFiles(); status.playing ? pauseAudio() : playAudio(); };
   const stop = () => { if (nativeEngineAvailable) void stopWinampAudio().then(() => getWinampAudioState()).then(setNativeStatus); else { player.pause(); void player.seekTo(0); } };
   useEffect(() => subscribeWinampRemoteActions((action) => {
@@ -290,6 +293,7 @@ export function MusicApp({ language, openApp, activeTask = false, hidden, onActi
       {presetMenu && <View style={s.presetMenu}><SoundPressable onPress={() => applyPreset(Array(11).fill(.5))}><Text style={s.presetItem}>Flat</Text></SoundPressable><SoundPressable onPress={() => applyPreset([.45,.28,.35,.58,.67,.53,.38,.29,.31,.36,.42])}><Text style={s.presetItem}>Rock</Text></SoundPressable><SoundPressable onPress={() => applyPreset([.5,.42,.38,.48,.6,.65,.52,.4,.38,.42,.47])}><Text style={s.presetItem}>Pop</Text></SoundPressable><SoundPressable onPress={() => applyPreset([.5,.62,.58,.52,.45,.38,.34,.38,.46,.55,.62])}><Text style={s.presetItem}>Classical</Text></SoundPressable></View>}
     </Draggable>}
     {playlistVisible && <Draggable id="playlist" point={positions.playlist} height={shaded.playlist ? 14 : PL_H} shaded={false} active={activePanel === 'playlist'} taskActive={activeTask} scale={stageScale} onFocus={() => { setActivePanel('playlist'); onActivate?.(); }} onMove={movePanel} title={handlers => <PlaylistWindow skin={classicSkin} tracks={items.map((item, itemIndex) => ({ id: item.uri, title: item.name, duration: itemIndex === index ? clock(status.duration) : '--:--', selected: selectedUris.has(item.uri) }))} shaded={shaded.playlist} currentTime={`${clock(status.currentTime)}/${clock(status.duration)}`} totalTime={items.length ? clock(status.duration) : '0:00'} titlePanHandlers={handlers} onSelect={itemIndex => selectPlaylistRow(items[itemIndex], itemIndex)} onToggleShade={() => setShaded(value => ({ ...value, playlist: !value.playlist }))} onClose={() => setPlaylistVisible(false)} onAdd={() => setPlaylistMenu(value => value === 'add' ? null : 'add')} onRemove={() => setPlaylistMenu(value => value === 'remove' ? null : 'remove')} onSelectMenu={() => setPlaylistMenu(value => value === 'select' ? null : 'select')} onMisc={() => setPlaylistMenu(value => value === 'misc' ? null : 'misc')} onList={() => setPlaylistMenu(value => value === 'list' ? null : 'list')} onPrevious={previous} onPlayPause={toggle} onStop={stop} onNext={next} emptyLabel={es ? 'AGREGAR ARCHIVOS DESDE MI PC' : 'ADD FILES FROM MY COMPUTER'} menu={playlistMenu ? <PlaylistPopup left={playlistMenu === 'list' ? undefined : playlistMenu === 'add' ? 14 : playlistMenu === 'remove' ? 43 : playlistMenu === 'select' ? 72 : 101} right={playlistMenu === 'list' ? 22 : undefined} items={playlistMenuItems} /> : undefined} />}><View /></Draggable>}</View>
+    <VirtualFilePicker visible={filePickerMode !== null} language={language} title={es ? 'Abrir archivo(s)' : 'Open file(s)'} extensions={['.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac']} multiple onCancel={() => setFilePickerMode(null)} onPickMany={(picked) => { const mode = filePickerMode; setFilePickerMode(null); const media = picked.map((item) => ({ ...item, kind: 'audio' as const })); if (mode === 'append') appendToPlaylist(media); else load(media); }} />
   </Fragment>;
 }
 

@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'AppleWatchBridge'
   s.version        = '1.0.0'
-  s.summary        = 'Snack Hub Apple Watch message bridge'
-  s.description    = 'Connects the Snack Hub watch app to the Expo application.'
+  s.summary        = 'Panes CE Apple Watch message bridge'
+  s.description    = 'Connects Panes CE on Apple Watch to Panes98 Plus! on iPhone.'
   s.author         = 'Snack Hub'
   s.homepage       = 'https://example.invalid/snack-hub'
   s.platforms      = { :ios => '16.4' }

@@ -7,6 +7,7 @@ export type WatchAction = {
   path?: string;
   prompt?: string;
   command?: string;
+  process?: string;
 };
 
 type WatchStatus = {

@@ -1,4 +1,5 @@
 import { parseConferenceOpinionOutput } from './llm-output';
+import { anomalySystemPrompt } from './burning-one-anomaly';
 
 export type ConferenceOpinion = {
   id: 'ouroboros' | 'pleroma' | 'samsara';
@@ -31,6 +32,7 @@ export async function runConference(input: {
   language?: 'es' | 'en';
   onThinking?: (id: ConferenceOpinion['id']) => void;
   onLoadProgress?: (progress: number) => void;
+  anomalyExposure?: number;
 }): Promise<ConferenceDecision> {
   const endpoint = input.endpoint.replace(/\/$/, '');
   if (!endpoint) throw new Error(input.language === 'es' ? 'Configura el wrapper LAN desde AI Engine Wizard.' : 'Configure the LAN wrapper in AI Engine Wizard.');
@@ -40,7 +42,7 @@ export async function runConference(input: {
     input.onThinking?.(person.id);
     const prior = opinions.map((item) => `${item.name} eligió ${item.choice}: ${item.reason}`).join('\n') || 'Nadie ha hablado todavía.';
     const languageRule = input.language === 'en' ? 'Speak in simple English.' : 'Habla en español sencillo.';
-    const system = `Eres ${person.name}, ${person.role}, en una conferencia ficticia. ${person.goal}\n${languageRule} No inventes hechos. Explica tu opinión personal con dos o tres frases breves. Señala un riesgo corto. Los hechos obligatorios dominan cualquier opinión.`;
+    const system = `Eres ${person.name}, ${person.role}, en una conferencia ficticia. ${person.goal}\n${languageRule} No inventes hechos. Explica tu opinión personal con dos o tres frases breves. Señala un riesgo corto. Los hechos obligatorios dominan cualquier opinión.\n${anomalySystemPrompt(input.anomalyExposure ?? 0, input.language ?? 'es')}`;
     const prompt = `Situación: ${input.scenario}\nHechos obligatorios:\n- ${input.facts.join('\n- ')}\nOpciones permitidas:\n- ${input.choices.join('\n- ')}\nOpiniones anteriores:\n${prior}\nElige ahora desde tu propio rol.`;
     let content: string;
     if (endpoint.startsWith('local://')) {

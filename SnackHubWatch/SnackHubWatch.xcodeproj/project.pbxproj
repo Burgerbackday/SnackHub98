@@ -10,53 +10,72 @@
 		00F05F6069E38A838BA57769 /* mini-gpt.png in Resources */ = {isa = PBXBuildFile; fileRef = E294A2CC63FE7F0B01893C97 /* mini-gpt.png */; };
 		013F503CF6EBFE940F097423 /* media-player.png in Resources */ = {isa = PBXBuildFile; fileRef = 3F4C274B618EA30B70F933C9 /* media-player.png */; };
 		0695CD76098751BA5BA07FDA /* MSW98UI-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E4F5AE4A08036B1F6B090386 /* MSW98UI-Regular.ttf */; };
+		097929C64B856DAE46FD5FBA /* sound-recorder.png in Resources */ = {isa = PBXBuildFile; fileRef = 4211FBDA80F4A829C9C9C261 /* sound-recorder.png */; };
 		1D4E8858A0990DFF13285AD2 /* volume.png in Resources */ = {isa = PBXBuildFile; fileRef = A3504EBE7F2B80BA306A3FBB /* volume.png */; };
 		2293FEBEF384E1276ED9BDF6 /* calculator.png in Resources */ = {isa = PBXBuildFile; fileRef = 2443FE1754566B11296DA267 /* calculator.png */; };
 		23A7E0B7D8144CE93DCF1B7D /* MiniApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85B36A97B2A30F3396D060A7 /* MiniApps.swift */; };
 		257360546FFE6F1DA1176F5B /* winamp.png in Resources */ = {isa = PBXBuildFile; fileRef = 43AC34BFDAAFEC1CC129ED01 /* winamp.png */; };
 		2594A2D9F8BFA879AC59AB10 /* SnackHubWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C05B943B2DCAD648373728 /* SnackHubWatchApp.swift */; };
 		32A3575E1327928A00349674 /* DesktopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F419D018E475060C4E9920 /* DesktopView.swift */; };
+		370934477C8A916835D56662 /* document.png in Resources */ = {isa = PBXBuildFile; fileRef = 4AE73A2A524F259FFE702FC3 /* document.png */; };
 		472011C7078711CB0AFE591F /* conference.png in Resources */ = {isa = PBXBuildFile; fileRef = 0CE89B182A92CF118A984ACF /* conference.png */; };
+		4BE9397F6C1F3119082717D5 /* CEApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0445F0DC3683B4F8F5B555C3 /* CEApps.swift */; };
 		4EDC0F0C1B2EA83485A870E7 /* main.png in Resources */ = {isa = PBXBuildFile; fileRef = F7D93387E0D42E70E0160EBD /* main.png */; };
 		4FC64DD7EF66E51056BB57A6 /* Win98Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2917C741AB9FFFD056657B /* Win98Theme.swift */; };
 		56D0E5A3A09D0D0494A7DE97 /* monoster.png in Resources */ = {isa = PBXBuildFile; fileRef = 95FFF806D8FBA327C0BEA267 /* monoster.png */; };
 		57CA0F8A120FE09550054E17 /* posbar.png in Resources */ = {isa = PBXBuildFile; fileRef = 88EE842ADD73AF6DF2615F02 /* posbar.png */; };
 		5D3AD802C16F012A47E948D2 /* balance.png in Resources */ = {isa = PBXBuildFile; fileRef = 9C7103C073295BE47CAC7EA7 /* balance.png */; };
+		635498814F378AFC4674468D /* folder.png in Resources */ = {isa = PBXBuildFile; fileRef = 71A1E24ACBEFC2D933A3EE1D /* folder.png */; };
 		734EECB3DFF7272884B1C1B4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E88AEF336FF72684D892A242 /* Assets.xcassets */; };
+		76066D1CDBCD3BEA0D8711A4 /* task-manager.png in Resources */ = {isa = PBXBuildFile; fileRef = 09A30B287BB10E4E6EADDBAC /* task-manager.png */; };
+		7AE60FF551C9C560641605B9 /* calendar.png in Resources */ = {isa = PBXBuildFile; fileRef = 5263663462C947047FAF22D5 /* calendar.png */; };
+		7C25D467DD718C537F8BCAD2 /* recycle-bin.png in Resources */ = {isa = PBXBuildFile; fileRef = 5350028F9DCD02D2209635CA /* recycle-bin.png */; };
 		7D67F3859ACD323CADB287F1 /* start.png in Resources */ = {isa = PBXBuildFile; fileRef = CD8A09D634A1240923C432FA /* start.png */; };
 		80545FCF40007DB8E1AEB8DC /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B365B1575F887CA58C4C2D45 /* WatchBridge.swift */; };
 		877ED7DE2B7FAEEFD3FC02DC /* titlebar.png in Resources */ = {isa = PBXBuildFile; fileRef = 30A819294EF2BAE4D073AF0E /* titlebar.png */; };
 		897E3A9E8B0617286CE02EBB /* MSW98UI-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2FD64EAE636E21545C46E2A4 /* MSW98UI-Bold.ttf */; };
 		9BEDB1D752A842E8D690BF02 /* control-panel.png in Resources */ = {isa = PBXBuildFile; fileRef = 43DAC309DA4EA3A8BDB2EEEE /* control-panel.png */; };
 		9E6F4F57811129E6C3638598 /* clock.png in Resources */ = {isa = PBXBuildFile; fileRef = FAAF7809117FCA0744DF86AF /* clock.png */; };
+		9E81B0F72CF431D30A21CE5E /* system.png in Resources */ = {isa = PBXBuildFile; fileRef = 90CA1A44C59B620EAE03D5DA /* system.png */; };
 		A564B7D82DCB6FE4573AC4D8 /* notepad.png in Resources */ = {isa = PBXBuildFile; fileRef = BB865F13124017E8B1D3BFB8 /* notepad.png */; };
+		A6493A1F6061EF3AE7FE6212 /* find.png in Resources */ = {isa = PBXBuildFile; fileRef = C1E7E3B88D99B8B09B2D2991 /* find.png */; };
 		A659487230C46E5C0AD8D611 /* playpaus.png in Resources */ = {isa = PBXBuildFile; fileRef = 529DF220A281BCE1279E0DB8 /* playpaus.png */; };
 		AE1676ADA96219FF46892FEB /* computer.png in Resources */ = {isa = PBXBuildFile; fileRef = 66B327EB9DA1168B7E3CD3C6 /* computer.png */; };
+		B198B2F9ADC803D8A91ADFE1 /* minesweeper.png in Resources */ = {isa = PBXBuildFile; fileRef = ED7891C5BFD30AF44348385A /* minesweeper.png */; };
 		C836ECC93677D4A0C74FE234 /* numbers.png in Resources */ = {isa = PBXBuildFile; fileRef = D89F8D639F523A8D55996EE1 /* numbers.png */; };
 		DE8FD590F04F7FE028271679 /* ms-dos.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D06D342784A9575009C8EF1 /* ms-dos.png */; };
 		FFDAD45B8A593C27E1CFB1E8 /* cbuttons.png in Resources */ = {isa = PBXBuildFile; fileRef = 83D7CF2DD2CEF52626C6D4B6 /* cbuttons.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0445F0DC3683B4F8F5B555C3 /* CEApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CEApps.swift; sourceTree = "<group>"; };
+		09A30B287BB10E4E6EADDBAC /* task-manager.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "task-manager.png"; sourceTree = "<group>"; };
 		0CE89B182A92CF118A984ACF /* conference.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = conference.png; sourceTree = "<group>"; };
 		2443FE1754566B11296DA267 /* calculator.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = calculator.png; sourceTree = "<group>"; };
 		2FD64EAE636E21545C46E2A4 /* MSW98UI-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "MSW98UI-Bold.ttf"; sourceTree = "<group>"; };
 		30A819294EF2BAE4D073AF0E /* titlebar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = titlebar.png; sourceTree = "<group>"; };
 		3F4C274B618EA30B70F933C9 /* media-player.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "media-player.png"; sourceTree = "<group>"; };
+		4211FBDA80F4A829C9C9C261 /* sound-recorder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sound-recorder.png"; sourceTree = "<group>"; };
 		43AC34BFDAAFEC1CC129ED01 /* winamp.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = winamp.png; sourceTree = "<group>"; };
 		43DAC309DA4EA3A8BDB2EEEE /* control-panel.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "control-panel.png"; sourceTree = "<group>"; };
+		4AE73A2A524F259FFE702FC3 /* document.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = document.png; sourceTree = "<group>"; };
+		5263663462C947047FAF22D5 /* calendar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = calendar.png; sourceTree = "<group>"; };
 		529DF220A281BCE1279E0DB8 /* playpaus.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = playpaus.png; sourceTree = "<group>"; };
+		5350028F9DCD02D2209635CA /* recycle-bin.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "recycle-bin.png"; sourceTree = "<group>"; };
 		66B327EB9DA1168B7E3CD3C6 /* computer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = computer.png; sourceTree = "<group>"; };
-		7AE419AFC54380DB777A6E76 /* SnackHubWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SnackHubWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		71A1E24ACBEFC2D933A3EE1D /* folder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = folder.png; sourceTree = "<group>"; };
 		83D7CF2DD2CEF52626C6D4B6 /* cbuttons.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cbuttons.png; sourceTree = "<group>"; };
 		85B36A97B2A30F3396D060A7 /* MiniApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniApps.swift; sourceTree = "<group>"; };
 		88EE842ADD73AF6DF2615F02 /* posbar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = posbar.png; sourceTree = "<group>"; };
+		90CA1A44C59B620EAE03D5DA /* system.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = system.png; sourceTree = "<group>"; };
 		95FFF806D8FBA327C0BEA267 /* monoster.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = monoster.png; sourceTree = "<group>"; };
 		9C7103C073295BE47CAC7EA7 /* balance.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = balance.png; sourceTree = "<group>"; };
 		9D06D342784A9575009C8EF1 /* ms-dos.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ms-dos.png"; sourceTree = "<group>"; };
 		A3504EBE7F2B80BA306A3FBB /* volume.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = volume.png; sourceTree = "<group>"; };
+		AFC1064D3A337C4449A278FD /* Panes CE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Panes CE.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B365B1575F887CA58C4C2D45 /* WatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		BB865F13124017E8B1D3BFB8 /* notepad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notepad.png; sourceTree = "<group>"; };
+		C1E7E3B88D99B8B09B2D2991 /* find.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = find.png; sourceTree = "<group>"; };
 		CD8A09D634A1240923C432FA /* start.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = start.png; sourceTree = "<group>"; };
 		D89F8D639F523A8D55996EE1 /* numbers.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = numbers.png; sourceTree = "<group>"; };
 		D9F419D018E475060C4E9920 /* DesktopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopView.swift; sourceTree = "<group>"; };
@@ -64,6 +83,7 @@
 		E3C05B943B2DCAD648373728 /* SnackHubWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnackHubWatchApp.swift; sourceTree = "<group>"; };
 		E4F5AE4A08036B1F6B090386 /* MSW98UI-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "MSW98UI-Regular.ttf"; sourceTree = "<group>"; };
 		E88AEF336FF72684D892A242 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		ED7891C5BFD30AF44348385A /* minesweeper.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = minesweeper.png; sourceTree = "<group>"; };
 		EE2917C741AB9FFFD056657B /* Win98Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Win98Theme.swift; sourceTree = "<group>"; };
 		F7D93387E0D42E70E0160EBD /* main.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = main.png; sourceTree = "<group>"; };
 		FAAF7809117FCA0744DF86AF /* clock.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = clock.png; sourceTree = "<group>"; };
@@ -74,9 +94,30 @@
 			isa = PBXGroup;
 			children = (
 				66B327EB9DA1168B7E3CD3C6 /* computer.png */,
+				4AE73A2A524F259FFE702FC3 /* document.png */,
+				71A1E24ACBEFC2D933A3EE1D /* folder.png */,
+				5350028F9DCD02D2209635CA /* recycle-bin.png */,
 			);
 			name = files;
 			path = ../assets/icons/win98/files;
+			sourceTree = "<group>";
+		};
+		40C2A9370B266B0B91F77560 /* classic-programs */ = {
+			isa = PBXGroup;
+			children = (
+				ED7891C5BFD30AF44348385A /* minesweeper.png */,
+			);
+			name = "classic-programs";
+			path = "../assets/icons/win98/classic-programs";
+			sourceTree = "<group>";
+		};
+		45AE07888A961CA9A5EF0B93 /* control-panel */ = {
+			isa = PBXGroup;
+			children = (
+				90CA1A44C59B620EAE03D5DA /* system.png */,
+			);
+			name = "control-panel";
+			path = "../assets/icons/win98/control-panel";
 			sourceTree = "<group>";
 		};
 		647A3438B36A664252806129 /* Resources */ = {
@@ -101,14 +142,18 @@
 			isa = PBXGroup;
 			children = (
 				2443FE1754566B11296DA267 /* calculator.png */,
+				5263663462C947047FAF22D5 /* calendar.png */,
 				FAAF7809117FCA0744DF86AF /* clock.png */,
 				0CE89B182A92CF118A984ACF /* conference.png */,
 				43DAC309DA4EA3A8BDB2EEEE /* control-panel.png */,
+				C1E7E3B88D99B8B09B2D2991 /* find.png */,
 				3F4C274B618EA30B70F933C9 /* media-player.png */,
 				E294A2CC63FE7F0B01893C97 /* mini-gpt.png */,
 				9D06D342784A9575009C8EF1 /* ms-dos.png */,
 				BB865F13124017E8B1D3BFB8 /* notepad.png */,
+				4211FBDA80F4A829C9C9C261 /* sound-recorder.png */,
 				CD8A09D634A1240923C432FA /* start.png */,
+				09A30B287BB10E4E6EADDBAC /* task-manager.png */,
 				43AC34BFDAAFEC1CC129ED01 /* winamp.png */,
 			);
 			name = win98;
@@ -135,6 +180,8 @@
 		D2C5F398DAC991537CB99BFE = {
 			isa = PBXGroup;
 			children = (
+				40C2A9370B266B0B91F77560 /* classic-programs */,
+				45AE07888A961CA9A5EF0B93 /* control-panel */,
 				0DC999546081C4A02A94A705 /* files */,
 				7A47C7AD6CBE9B68BD8DC34F /* Fonts */,
 				647A3438B36A664252806129 /* Resources */,
@@ -148,7 +195,7 @@
 		E5CE972CD125133B4C22C071 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7AE419AFC54380DB777A6E76 /* SnackHubWatch.app */,
+				AFC1064D3A337C4449A278FD /* Panes CE.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -156,6 +203,7 @@
 		F7AC0BF7970B57DE2A4198DC /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				0445F0DC3683B4F8F5B555C3 /* CEApps.swift */,
 				D9F419D018E475060C4E9920 /* DesktopView.swift */,
 				85B36A97B2A30F3396D060A7 /* MiniApps.swift */,
 				E3C05B943B2DCAD648373728 /* SnackHubWatchApp.swift */,
@@ -183,7 +231,7 @@
 			packageProductDependencies = (
 			);
 			productName = SnackHubWatch;
-			productReference = 7AE419AFC54380DB777A6E76 /* SnackHubWatch.app */;
+			productReference = AFC1064D3A337C4449A278FD /* Panes CE.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -230,13 +278,18 @@
 				0695CD76098751BA5BA07FDA /* MSW98UI-Regular.ttf in Resources */,
 				5D3AD802C16F012A47E948D2 /* balance.png in Resources */,
 				2293FEBEF384E1276ED9BDF6 /* calculator.png in Resources */,
+				7AE60FF551C9C560641605B9 /* calendar.png in Resources */,
 				FFDAD45B8A593C27E1CFB1E8 /* cbuttons.png in Resources */,
 				9E6F4F57811129E6C3638598 /* clock.png in Resources */,
 				AE1676ADA96219FF46892FEB /* computer.png in Resources */,
 				472011C7078711CB0AFE591F /* conference.png in Resources */,
 				9BEDB1D752A842E8D690BF02 /* control-panel.png in Resources */,
+				370934477C8A916835D56662 /* document.png in Resources */,
+				A6493A1F6061EF3AE7FE6212 /* find.png in Resources */,
+				635498814F378AFC4674468D /* folder.png in Resources */,
 				4EDC0F0C1B2EA83485A870E7 /* main.png in Resources */,
 				013F503CF6EBFE940F097423 /* media-player.png in Resources */,
+				B198B2F9ADC803D8A91ADFE1 /* minesweeper.png in Resources */,
 				00F05F6069E38A838BA57769 /* mini-gpt.png in Resources */,
 				56D0E5A3A09D0D0494A7DE97 /* monoster.png in Resources */,
 				DE8FD590F04F7FE028271679 /* ms-dos.png in Resources */,
@@ -244,7 +297,11 @@
 				C836ECC93677D4A0C74FE234 /* numbers.png in Resources */,
 				A659487230C46E5C0AD8D611 /* playpaus.png in Resources */,
 				57CA0F8A120FE09550054E17 /* posbar.png in Resources */,
+				7C25D467DD718C537F8BCAD2 /* recycle-bin.png in Resources */,
+				097929C64B856DAE46FD5FBA /* sound-recorder.png in Resources */,
 				7D67F3859ACD323CADB287F1 /* start.png in Resources */,
+				9E81B0F72CF431D30A21CE5E /* system.png in Resources */,
+				76066D1CDBCD3BEA0D8711A4 /* task-manager.png in Resources */,
 				877ED7DE2B7FAEEFD3FC02DC /* titlebar.png in Resources */,
 				1D4E8858A0990DFF13285AD2 /* volume.png in Resources */,
 				257360546FFE6F1DA1176F5B /* winamp.png in Resources */,
@@ -258,6 +315,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4BE9397F6C1F3119082717D5 /* CEApps.swift in Sources */,
 				32A3575E1327928A00349674 /* DesktopView.swift in Sources */,
 				23A7E0B7D8144CE93DCF1B7D /* MiniApps.swift in Sources */,
 				2594A2D9F8BFA879AC59AB10 /* SnackHubWatchApp.swift in Sources */,
@@ -397,11 +455,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.backday.snack-hub.watchapp";
-				PRODUCT_NAME = "Snack Hub 98";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.backday.snack-hub.watchkitapp";
+				PRODUCT_NAME = "Panes CE";
 				SDKROOT = watchos;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Debug;
@@ -411,11 +471,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.backday.snack-hub.watchapp";
-				PRODUCT_NAME = "Snack Hub 98";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.backday.snack-hub.watchkitapp";
+				PRODUCT_NAME = "Panes CE";
 				SDKROOT = watchos;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Release;

@@ -6,6 +6,7 @@ import type { AppLanguage } from './catalog';
 import type { AiEngineMode } from '../lib/network-config';
 import { IOS_KEYBOARD_ACCESSORY_ID } from '../lib/keyboard';
 import { ProxyTextInput } from '../lib/keyboard-proxy';
+import { nextAnomalyExposure, terminalAnomalyResponse } from '../lib/burning-one-anomaly';
 
 const identities = [
   { id: 'pleroma', name: 'Pleroma', role: 'Defensor de las personas' },
@@ -18,6 +19,7 @@ export function ConferenceApp({ language, experimentalTextEngine, aiEngineMode, 
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   const pageRef = useRef<ScrollView>(null);
+  const anomalyExposure = useRef(0);
   const [scenario, setScenario] = useState(language === 'es' ? 'Sólo podemos implementar una función esta semana.' : 'We can only implement one feature this week.');
   const [choicesText, setChoicesText] = useState(language === 'es' ? 'Modo offline\nRecordatorios\nExportación de datos' : 'Offline mode\nReminders\nData export');
   const [factsText, setFactsText] = useState(language === 'es' ? 'Sólo hay una semana.\nSólo se puede elegir una función.' : 'There is only one week.\nOnly one feature can be chosen.');
@@ -35,7 +37,11 @@ export function ConferenceApp({ language, experimentalTextEngine, aiEngineMode, 
     if (!scenario.trim() || choices.length < 2 || facts.length === 0) { setError(language === 'es' ? 'Completa la situación, dos opciones y un hecho.' : 'Complete the situation, two choices and one fact.'); return; }
     setError(''); setResult(null);
     try {
-      setResult(await runConference({ endpoint: aiEngineMode === 'lan' ? lanEndpoint : 'local://qwen3-vl-2b', model: 'qwen3-vl:2b', scenario, choices, facts, language, onThinking: setThinking }));
+      const exposure = nextAnomalyExposure(anomalyExposure.current, [scenario, ...choices, ...facts].join('\n'));
+      anomalyExposure.current = exposure;
+      const interruption = terminalAnomalyResponse(exposure, language);
+      if (interruption) throw new Error(interruption);
+      setResult(await runConference({ endpoint: aiEngineMode === 'lan' ? lanEndpoint : 'local://qwen3-vl-2b', model: 'qwen3-vl:2b', scenario, choices, facts, language, onThinking: setThinking, anomalyExposure: exposure }));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally { setThinking(null); }

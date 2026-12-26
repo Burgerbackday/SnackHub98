@@ -7,6 +7,7 @@ import { Paths } from 'expo-file-system';
 import { getNativeSystemSnapshot, type DeviceSystemSnapshot } from 'device-telemetry';
 import { getLocalModelStatus, releaseLocalModel, stopLocalGeneration, subscribeLocalModelStatus, type LocalModelPhase } from '../lib/local-llm';
 import type { AppId, AppRenderContext } from './catalog';
+import { getBurningOneAnomaly, subscribeBurningOneAnomaly } from '../lib/burning-one-anomaly';
 
 const phaseLabels: Record<LocalModelPhase, { es: string; en: string }> = {
   unloaded: { es: 'No cargado', en: 'Not loaded' }, loading: { es: 'Cargando', en: 'Loading' }, idle: { es: 'En memoria · inactivo', en: 'In memory · idle' }, generating: { es: 'Generando', en: 'Generating' }, stopping: { es: 'Deteniendo', en: 'Stopping' }, releasing: { es: 'Liberando memoria', en: 'Releasing memory' }, error: { es: 'Error', en: 'Error' },
@@ -52,12 +53,15 @@ export function TaskManagerApp({ language, tasks, activateTask, minimizeTask, en
   const [nativeSystem, setNativeSystem] = useState<DeviceSystemSnapshot | null>(() => getNativeSystemSnapshot());
   const [deviceUptime, setDeviceUptime] = useState<number | null>(null);
   const [disk, setDisk] = useState<{ total: number | null; available: number | null }>({ total: null, available: null });
+  const [anomaly, setAnomaly] = useState(getBurningOneAnomaly());
   const selected = tasks.find((task) => task.id === selectedId);
   const visible = tasks.filter((task) => !task.minimized).length;
   const activity = model.phase === 'generating' ? 100 : model.phase === 'loading' ? Math.max(6, Math.min(100, model.loadProgress)) : model.phase === 'stopping' || model.phase === 'releasing' ? 65 : model.phase === 'idle' ? 8 : 0;
   const orderedTasks = useMemo(() => [...tasks].sort((a, b) => b.order - a.order), [tasks]);
+  const phantomVisible = anomaly.illuminated && Math.floor(now / 1000) % 17 < 4;
 
   useEffect(() => subscribeLocalModelStatus(setModel), []);
+  useEffect(() => subscribeBurningOneAnomaly(setAnomaly), []);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   useEffect(() => {
     if (!selectedId || tasks.some((task) => task.id === selectedId)) return undefined;
@@ -84,6 +88,7 @@ export function TaskManagerApp({ language, tasks, activateTask, minimizeTask, en
       <View style={styles.listHeader}><Text style={[styles.headerText, styles.taskColumn]}>{es ? 'Tarea' : 'Task'}</Text><Text style={[styles.headerText, styles.statusColumn]}>{es ? 'Estado' : 'Status'}</Text></View>
       <ScrollView style={styles.taskList} contentContainerStyle={styles.taskListContent}>
         {orderedTasks.map((task) => <SoundPressable key={task.id} onPress={() => setSelectedId(task.id)} onLongPress={() => activateTask(task.id)} style={[styles.taskRow, task.id === selectedId && styles.selectedRow]}><Text numberOfLines={1} style={[styles.taskText, styles.taskColumn, task.id === selectedId && styles.selectedText]}>{task.title}</Text><Text numberOfLines={1} style={[styles.taskText, styles.statusColumn, task.id === selectedId && styles.selectedText]}>{task.minimized ? (es ? 'Minimizada' : 'Minimized') : task.active ? (es ? 'En ejecución' : 'Running') : task.maximized ? (es ? 'Maximizada' : 'Maximized') : (es ? 'Lista' : 'Ready')}</Text></SoundPressable>)}
+        {phantomVisible && <View style={styles.taskRow}><Text numberOfLines={1} style={[styles.taskText, styles.taskColumn]}>BURNING~1</Text><Text numberOfLines={1} style={[styles.taskText, styles.statusColumn]}>{es ? 'Esperando · 0 KB' : 'Waiting · 0 KB'}</Text></View>}
         {!tasks.length && <Text style={styles.empty}>{es ? 'No hay aplicaciones abiertas.' : 'No applications are running.'}</Text>}
       </ScrollView>
       <View style={styles.summary}><Text style={styles.summaryText}>{tasks.length} {es ? 'tarea(s)' : 'task(s)'} · {visible} {es ? 'visible(s)' : 'visible'}</Text><Text style={styles.summaryText}>{es ? 'Sesión' : 'Session'} {uptime(started, now)}</Text></View>

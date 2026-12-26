@@ -1,19 +1,25 @@
 import SwiftUI
 import Combine
+import AVFoundation
+import WatchKit
 
 struct MiniAppContent: View {
     let app: MiniApp
     var body: some View {
         switch app {
+        case .today: PocketTodayView()
         case .files: MiniFilesView()
-        case .miniGPT: MiniGPTView()
+        case .outlook: PocketOutlookView()
+        case .recorder: VoiceRecorderView()
+        case .calculator: PocketCalculatorView()
+        case .clock: MiniTimerView()
         case .terminal: MiniTerminalView()
-        case .timer: MiniTimerView()
-        case .counter: MiniCounterView()
         case .notes: MiniNotesView()
         case .music: MiniMusicView()
-        case .visualizers: MiniVisualizersView()
-        case .council: MiniCouncilView()
+        case .find: FindFilesView()
+        case .tasks: TaskManagerView()
+        case .games: PocketGamesView()
+        case .system: SystemPropertiesView()
         case .settings: MiniSettingsView()
         }
     }
@@ -26,7 +32,7 @@ private struct PanelTitle: View {
 
 struct MiniFilesView: View {
     @EnvironmentObject private var bridge: WatchBridge
-    private let items = [("folder", "My Documents"), ("folder", "Windows"), ("recycle", "Recycled"), ("document", "welcome.txt")]
+    private let items = [("folder", "My Documents"), ("folder", "CE_Cache"), ("folder", "Windows"), ("recycle", "Recycled"), ("document", "welcome.txt")]
     var body: some View {
         VStack(spacing: 0) {
             PanelTitle(text: "Address  C:\\")
@@ -39,7 +45,7 @@ struct MiniFilesView: View {
                     }
                 }
             }.background(.white)
-            Text("4 object(s) · PHONE C:").font(Win98.font(6)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 3).frame(height: 12).inset98()
+            Text("5 object(s) · C:\\My Documents").font(Win98.font(6)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 3).frame(height: 12).inset98()
         }
     }
 }
@@ -69,7 +75,7 @@ struct MiniTimerView: View {
 }
 
 struct MiniNotesView: View {
-    @AppStorage("watchNote") private var note = "Ideas from Snack Hub..."
+    @AppStorage("watchNote") private var note = "Notes from Panes CE..."
     var body: some View {
         VStack(spacing: 2) {
             PanelTitle(text: "File   Edit   Help")
@@ -291,7 +297,7 @@ struct MiniGPTView: View {
 struct MiniTerminalView: View {
     @EnvironmentObject private var bridge: WatchBridge
     @State private var command = ""
-    @State private var output = "Microsoft Windows 98\nC:\\>"
+    @State private var output = "Microsoft Windows CE 3.0\nC:\\>"
     var body: some View {
         VStack(spacing: 1) {
             ScrollView { Text(output).font(.system(size: 7, design: .monospaced)).foregroundStyle(Color(white: 0.78)).frame(maxWidth: .infinity, alignment: .leading).padding(3) }.background(.black).inset98()
@@ -305,10 +311,12 @@ struct MiniTerminalView: View {
         let value = command.uppercased(); command = ""
         switch value {
         case "CLS": output = "C:\\>"
-        case "VER": output += "\nWindows 98 [Watch Edition]\nC:\\>"
-        case "DIR": output += "\nMYDOCU~1  <DIR>\nWINDOWS    <DIR>\nWELCOME.TXT\nC:\\>"
-        case "HELP": output += "\nDIR VER CLS PHONE CHATGPT\nC:\\>"
-        case "PHONE": output += "\n\(bridge.status)\nC:\\>"
+        case "VER": output += "\nPanes CE 1.0 (Build 126)\nC:\\>"
+        case "DIR": output += "\nMYDOCU~1  <DIR>\nCE_CACHE   <DIR>\nWINDOWS    <DIR>\nWELCOME.TXT\nC:\\>"
+        case "HELP": output += "\nDIR VER CLS PING SYSINFO REBOOT\nC:\\>"
+        case "PING", "PING IPHONE": output += "\nPinging PANES98... \(bridge.status)\nC:\\>"
+        case "SYSINFO": output += "\nPanes ARM CE\n32 MB RAM\nActiveSync: \(bridge.status)\nC:\\>"
+        case "REBOOT": output += "\nReboot request queued.\nC:\\>"; bridge.send(action: "system.reboot")
         default: bridge.send(action: "terminal.command", payload: ["command": value]); output += "\nRequest sent to phone.\nC:\\>"
         }
     }
@@ -317,12 +325,14 @@ struct MiniTerminalView: View {
 struct MiniSettingsView: View {
     @EnvironmentObject private var bridge: WatchBridge
     @AppStorage("classicSound") private var classicSound = true
+    @AppStorage("ceTheme") private var ceTheme = "Standard CE"
+    private let themes = ["Classic LCD", "Standard CE", "Pocket PC", "Matrix", "High Contrast"]
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("SYSTEM").font(Win98.font(7, bold: true)).foregroundStyle(.black)
-            HStack { Text("40 MM LAYOUT").font(Win98.font(7)); Spacer(); Text("ON").font(Win98.font(7, bold: true)) }
+            Text("DESKTOP.CPL").font(Win98.font(7, bold: true)).foregroundStyle(.black)
+            Picker("Theme", selection: $ceTheme) { ForEach(themes, id: \.self) { Text($0).tag($0) } }.font(Win98.font(7))
             Toggle("Classic sounds", isOn: $classicSound).font(Win98.font(7)).tint(Win98.navy)
-            Text("LINK: \(bridge.status)").font(Win98.font(6, bold: true)).foregroundStyle(.black)
+            Text("ACTIVESYNC: \(bridge.status)").font(Win98.font(6, bold: true)).foregroundStyle(.black)
             WinButton(title: "PING IPHONE") { bridge.send(action: "ping") }
         }.padding(5).foregroundStyle(.black)
     }

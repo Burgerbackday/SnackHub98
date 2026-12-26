@@ -12,6 +12,7 @@ targets:
   SnackHubWatch:
     type: application
     platform: watchOS
+    productName: Panes CE
     sources:
       - Sources
       - path: Resources/Assets.xcassets
@@ -58,14 +59,34 @@ targets:
         buildPhase: resources
       - path: ../assets/icons/win98/start.png
         buildPhase: resources
+      - path: ../assets/icons/win98/calendar.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/sound-recorder.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/find.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/task-manager.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/classic-programs/minesweeper.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/control-panel/system.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/files/folder.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/files/document.png
+        buildPhase: resources
+      - path: ../assets/icons/win98/files/recycle-bin.png
+        buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.backday.snack-hub.watchapp
-        PRODUCT_NAME: Snack Hub 98
+        PRODUCT_BUNDLE_IDENTIFIER: com.backday.snack-hub.watchkitapp
+        PRODUCT_NAME: Panes CE
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 2
         INFOPLIST_FILE: Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        SKIP_INSTALL: false
+        SKIP_INSTALL: true
         TARGETED_DEVICE_FAMILY: 4
     scheme:
       testTargets: []

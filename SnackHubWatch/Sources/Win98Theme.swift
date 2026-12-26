@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WatchKit
 
 /// Loads original bitmap resources copied directly into the watch bundle.
 /// SwiftUI's `Image(name)` only searches the asset catalog on watchOS, which
@@ -24,9 +25,18 @@ struct WinBitmap: View {
 }
 
 enum Win98 {
-    static let desktop = Color(red: 0, green: 0.50, blue: 0.50)
-    static let surface = Color(red: 0.75, green: 0.75, blue: 0.75)
-    static let navy = Color(red: 0, green: 0, blue: 0.50)
+    private static var selectedTheme: String { UserDefaults.standard.string(forKey: "ceTheme") ?? "Standard CE" }
+    static var desktop: Color {
+        switch selectedTheme {
+        case "Classic LCD": Color(red: 0.49, green: 0.55, blue: 0.43)
+        case "Pocket PC": Color(red: 0.22, green: 0.56, blue: 0.83)
+        case "Matrix": .black
+        case "High Contrast": Color(red: 0.16, green: 0.08, blue: 0.24)
+        default: Color(red: 0.17, green: 0.36, blue: 0.56)
+        }
+    }
+    static var surface: Color { selectedTheme == "Classic LCD" ? Color(red: 0.68, green: 0.72, blue: 0.61) : Color(red: 0.75, green: 0.75, blue: 0.75) }
+    static var navy: Color { selectedTheme == "Matrix" ? Color(red: 0, green: 0.28, blue: 0) : Color(red: 0, green: 0, blue: 0.50) }
     static let shadow = Color(red: 0.25, green: 0.25, blue: 0.25)
     static let mid = Color(red: 0.50, green: 0.50, blue: 0.50)
     static let white = Color.white
@@ -77,7 +87,7 @@ struct WinButton: View {
             .padding(.horizontal, 2)
             .raised(pressed)
             .scaleEffect(pressed ? 0.98 : 1)
-            .onTapGesture { action() }
+            .onTapGesture { WKInterfaceDevice.current().play(.click); action() }
             .onLongPressGesture(minimumDuration: 0, maximumDistance: 12, pressing: { pressed = $0 }, perform: {})
     }
 }
@@ -149,7 +159,7 @@ struct WinIconButton: View {
             .frame(width: size, height: size)
             .raised(pressed)
             .contentShape(Rectangle())
-            .onTapGesture { action() }
+            .onTapGesture { WKInterfaceDevice.current().play(.click); action() }
             .onLongPressGesture(minimumDuration: 0, maximumDistance: 12, pressing: { pressed = $0 }, perform: {})
             .accessibilityAddTraits(.isButton)
     }

@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8727118D4C953FBAE72AD08E"
-               BuildableName = "Snack Hub 98.app"
+               BuildableName = "Panes CE.app"
                BlueprintName = "SnackHubWatch"
                ReferencedContainer = "container:SnackHubWatch.xcodeproj">
             </BuildableReference>
@@ -31,7 +31,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8727118D4C953FBAE72AD08E"
-            BuildableName = "Snack Hub 98.app"
+            BuildableName = "Panes CE.app"
             BlueprintName = "SnackHubWatch"
             ReferencedContainer = "container:SnackHubWatch.xcodeproj">
          </BuildableReference>
@@ -54,7 +54,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8727118D4C953FBAE72AD08E"
-            BuildableName = "Snack Hub 98.app"
+            BuildableName = "Panes CE.app"
             ReferencedContainer = "container:SnackHubWatch.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -70,7 +70,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8727118D4C953FBAE72AD08E"
-            BuildableName = "Snack Hub 98.app"
+            BuildableName = "Panes CE.app"
             ReferencedContainer = "container:SnackHubWatch.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

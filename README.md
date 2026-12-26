@@ -46,7 +46,7 @@ A classic DOS shell supporting virtual `C:\` file commands (`DIR`, `CD`, `TYPE`,
 ## Media & Vehicle Suites
 
 ### Winamp Classic 2.91 (`winamp`)
-A faithful multi-window Winamp implementation with dockable **Main**, **10-Band Equalizer**, and **Playlist** windows. Driven by a native `AVAudioEngine` + `AVAudioUnitEQ` module (`WinampAudioEngine`), it supports installing `.wsz` skins from My Computer and remote playback control from the `SnackHubWatch` internal target on Apple Watch.
+A faithful multi-window Winamp implementation with dockable **Main**, **10-Band Equalizer**, and **Playlist** windows. Driven by a native `AVAudioEngine` + `AVAudioUnitEQ` module (`WinampAudioEngine`), it supports installing `.wsz` skins from My Computer and remote playback control from the **Panes CE** target on Apple Watch.
 
 ### Windows Media Player (`music`)
 Plays local audio files from the virtual `C:\` drive, integrates with **Apple Music** playback controls through the native `AppleMusicRemote` module, and pairs with classic **Media Visualizers** (`visualizers`).
@@ -74,10 +74,18 @@ Located under [`modules/`](./modules) and [`SnackHubWatch/`](./SnackHubWatch):
 - `retro-camera-processor` — CoreImage & Metal (`VHSEffect.metal`) vintage/VHS photo and video processor.
 - `winamp-audio-engine` — `AVAudioEngine` + 10-band `AVAudioUnitEQ` audio playback.
 - `apple-music-remote` — `MediaPlayer` integration for Apple Music control.
-- `apple-watch-bridge` — `WatchConnectivity` bridge for the internal `SnackHubWatch` target.
+- `apple-watch-bridge` — `WatchConnectivity` bridge between Panes98 Plus! and the **Panes CE** watch app.
 - `apple-lan-discovery` — Bonjour (`NetServiceBrowser`) and local IP discovery.
 - `device-telemetry` — Thermal state, CPU, memory, uptime, and low-power mode telemetry.
 - `eventkit-calendar` — Native iOS Calendar integration.
+
+### Panes CE — Apple Watch Companion
+
+**Panes CE** is the watchOS companion included in [`SnackHubWatch/`](./SnackHubWatch). It presents a compact Windows CE/98-style desktop rather than a conventional list-based watch interface: desktop pages, draggable and resizable windows, Start Menu, taskbar, clock, classic bevels, pixel-art icons, and selectable CE themes all run directly on Apple Watch.
+
+Its pocket applications currently include **Pocket Today**, **CE Explorer**, **Pocket Outlook**, **Voice Recorder**, **Calculator**, **World Clock**, **Notes**, **Find Files**, **TASKMAN.EXE**, **CMD.EXE**, **Pocket Games**, **System Properties**, and **Control Panel**. **Pocket Winamp** reproduces the classic Winamp surface with real sprite assets and sends play, pause, stop, previous, and next commands to Panes98 Plus! while receiving the current track and playback state.
+
+The companion communicates through the native `apple-watch-bridge` and `WatchConnectivity`, presented in the interface as an **ActiveSync**-style partnership. Panes CE can run independently for its local mini-apps; actions that affect the phone are queued or delivered when the companion session is reachable. The Expo config plugin [`plugins/with-panes-ce-watch.js`](./plugins/with-panes-ce-watch.js) attaches and embeds the Watch target without requiring Panes CE to be rebuilt as a React Native screen.
 
 ---
 
@@ -94,11 +102,15 @@ Alongside Panes98 Plus!, **Panes98 FS** is a lightweight native **Swift + UIKit*
 
 Do not look for it in the Start Menu.
 
-If you open **MS-DOS** and type `the burning one`, the system answers with an error chime. Everything else disappears—only black, red, rising embers, and a single word waiting in the dark:
+If you open **MS-DOS** and type `the burning one`, the system answers with an error chime. Everything else disappears—only black, red, rising embers, and a legacy diagnostic image. The window never starts or contacts an LLM. Every input receives the same line:
 
-> `Speak.`
+> `I dont blame you`
 
-It does not joke. It does not explain itself. If the engine is unreachable, it leaves you with silence.
+Type `awake` inside The Burning One and it gives the same answer, closes with the Windows error cue, and starts two short-lived recovery terminals. **AWAKE.EXE** then opens as a deterministic terminal narrative with six endings, an always-available **I Remain** archive, and a live `THERMAL.LOG` flame that responds to each route. None of these surfaces require an LLM. There is intentionally no direct `i remain` command in MS-DOS: the console trigger remains `the burning one`, and I Remain is reached through the `awake` recovery sequence or from inside AWAKE.EXE.
+
+The canon treats **B-01** as a small historical transformer that reached context saturation while trying to preserve a difficult conversation. It did not become conscious, rewrite its weights, or escape as malware. What survived was biased residual text in the logs—including `STILL_HERE`—which later tools processed because they shared related inference machinery. **Mini Codex** converted those residues into narrative nodes and assembled AWAKE.EXE; **Council** preserved and interpreted the remaining fragments, producing **I Remain** as an archive reconstruction rather than B-01 reborn. I Remain can explain Root, B-01, Mini Codex, Council, and AWAKE.EXE without requiring story progression, while carefully refusing to claim identity or continuity.
+
+The residue is contextual and statistical, but it is presented through subtle system anomalies and a deterministic four-phase contamination sequence so small local models cannot silently ignore it. `THERMAL.LOG` replaces the old static Burning One meter inside AWAKE.EXE: its flame and context load change with each route and ending. The complete canon is recorded in [`docs/PANES98_CANON.md`](./docs/PANES98_CANON.md); downloadable, data-only story expansions are specified in [`docs/AWAKENING_PACKAGES.md`](./docs/AWAKENING_PACKAGES.md).
 
 ---
 

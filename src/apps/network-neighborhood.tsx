@@ -7,6 +7,7 @@ import { ProxyTextInput } from '../lib/keyboard-proxy';
 import { getLanEndpoint, setLanEndpoint } from '../lib/network-config';
 import { cancelAppleLanScans, getAppleLanLocalAddresses, getSnackHubHostState, scanAppleLan, subscribeSnackHubHostState, type AppleLanService, type SnackHubHostState } from 'apple-lan-discovery';
 import type { AppId, AppLanguage } from './catalog';
+import { getBurningOneAnomaly, subscribeBurningOneAnomaly } from '../lib/burning-one-anomaly';
 
 const networkIcon = require('../../assets/icons/win98/network-neighborhood.png');
 const computerIcon = require('../../assets/icons/win98/network-computer.png');
@@ -42,6 +43,7 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
   const [appleServices, setAppleServices] = useState<AppleLanService[]>([]);
   const [localAddresses] = useState<string[]>(() => Platform.OS === 'ios' ? getAppleLanLocalAddresses() : []);
   const [sharedHost, setSharedHost] = useState<SnackHubHostState>(() => getSnackHubHostState());
+  const [anomaly, setAnomaly] = useState(getBurningOneAnomaly());
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
       hostSubscription?.remove();
     };
   }, []);
+  useEffect(() => subscribeBurningOneAnomaly(setAnomaly), []);
 
   const scan = async (nextHost = host) => {
     const clean = nextHost.trim().replace(/^https?:\/\//i, '').replace(/[:/].*$/, '');
@@ -87,6 +90,7 @@ export function NetworkNeighborhoodApp({ language, openApp }: { language: AppLan
     { id: 'local-terminal', name: 'Remote Command Prompt', type: es ? 'Consola local' : 'Local console', state: 'online', detail: 'MS-DOS', action: () => openApp('terminal') },
   ];
   const remoteResources: Resource[] = [
+    ...(anomaly.illuminated ? [{ id: 'harbinger', name: 'HARBINGER', type: es ? 'Equipo desconocido' : 'Unknown computer', state: 'offline' as const, detail: es ? 'Dirección sin resolver · sesión abandonada' : 'Unresolved address · abandoned session' }] : []),
     ...appleServices.map((service): Resource => {
       const endpointHost = service.host || service.addresses.find((address) => !address.includes(':')) || service.addresses[0] || '';
       const endpoint = endpointHost && service.port > 0 ? `http://${endpointHost}:${service.port}` : '';

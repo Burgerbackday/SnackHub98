@@ -26,6 +26,12 @@ export type DesktopThemeColors = {
   taskbar: string;
   menu: string;
   startRail: string;
+  terminalBackground: string;
+  terminalText: string;
+  terminalDim: string;
+  terminalAccent: string;
+  terminalError: string;
+  terminalCursor: string;
 };
 
 export type DesktopThemeMetrics = {
@@ -47,6 +53,7 @@ export type DesktopTheme = {
   metrics: DesktopThemeMetrics;
   assets: Partial<Record<DesktopThemeAssetKey, ImageSourcePropType>>;
 };
+export type DesktopThemeCustomization = { colors?: Partial<DesktopThemeColors>; wallpaper?: { uri: string; name: string } | null };
 
 type ThemeManifest = {
   formatVersion?: number;
@@ -65,6 +72,9 @@ type DesktopThemeContextValue = {
   ready: boolean;
   applyTheme: (id: string) => Promise<void>;
   installTheme: (uri: string, displayName: string) => Promise<DesktopTheme>;
+  saveThemeAs: (name: string, sourceId?: string) => Promise<DesktopTheme>;
+  deleteTheme: (id: string) => Promise<void>;
+  customizeTheme: (sourceId: string, customization: DesktopThemeCustomization) => Promise<DesktopTheme>;
   resetClassicTheme: () => Promise<void>;
 };
 
@@ -85,6 +95,7 @@ export const classicDesktopTheme: DesktopTheme = {
     desktop: '#008080', surface: '#c0c0c0', surfaceAlt: '#b4b4b4', field: '#ffffff', text: '#111111', mutedText: '#444444', disabledText: '#808080',
     selection: '#000080', selectionText: '#ffffff', activeTitleStart: '#000080', activeTitleEnd: '#75a0df', inactiveTitleStart: '#7f7f7f', inactiveTitleEnd: '#b5b5b5',
     titleText: '#ffffff', highlight: '#ffffff', light: '#dfdfdf', shadow: '#606060', darkShadow: '#202020', taskbar: '#c0c0c0', menu: '#c0c0c0', startRail: '#808080',
+    terminalBackground: '#000000', terminalText: '#c0c0c0', terminalDim: '#808080', terminalAccent: '#59ff7a', terminalError: '#ff6868', terminalCursor: '#ffffff',
   },
   metrics: { borderWidth: 2, titleBarHeight: 28, windowRadius: 0, controlRadius: 0 },
   assets: {},
@@ -223,11 +234,54 @@ export function DesktopThemeProvider({ children }: PropsWithChildren) {
     await persist(next, installed.id);
     return installed;
   };
+  const saveThemeAs = async (name: string, sourceId = theme.id) => {
+    const cleanName = name.trim().slice(0, 80);
+    if (!cleanName) throw new Error('Enter a name for the theme.');
+    const source = sourceId === classicDesktopTheme.id ? classicDesktopTheme : installedThemes.find((item) => item.id === sourceId);
+    if (!source) throw new Error('The selected theme is no longer installed.');
+    const saved: DesktopTheme = { ...source, id: safeId(cleanName), name: cleanName, author: source.author || 'Panes98 User', installed: true, assets: { ...source.assets } };
+    const next = [...installedThemes, saved];
+    setInstalledThemes(next); setTheme(saved);
+    await persist(next, saved.id);
+    return saved;
+  };
+  const deleteTheme = async (id: string) => {
+    if (id === classicDesktopTheme.id) throw new Error('Windows 98 Classic cannot be deleted.');
+    const next = installedThemes.filter((item) => item.id !== id);
+    if (next.length === installedThemes.length) return;
+    const nextTheme = theme.id === id ? classicDesktopTheme : theme;
+    setInstalledThemes(next); setTheme(nextTheme);
+    await persist(next, nextTheme.id);
+  };
+  const customizeTheme = async (sourceId: string, customization: DesktopThemeCustomization) => {
+    const source = sourceId === classicDesktopTheme.id ? classicDesktopTheme : installedThemes.find((item) => item.id === sourceId);
+    if (!source) throw new Error('The selected theme is no longer installed.');
+    const assets = { ...source.assets };
+    if (customization.wallpaper === null) delete assets.wallpaper;
+    else if (customization.wallpaper) {
+      const input = new File(customization.wallpaper.uri);
+      const decoded = decodeURIComponent(input.uri);
+      if (!decoded.includes('/Win98C/')) throw new Error('Choose the wallpaper from the virtual C: drive.');
+      const extension = input.extension.toLowerCase();
+      if (!allowedAssetExtensions.has(extension)) throw new Error('The selected wallpaper format is not supported.');
+      const destination = new Directory(themeRoot, 'current-windows-settings');
+      if (!themeRoot.exists) themeRoot.create({ intermediates: true, idempotent: true });
+      destination.create({ intermediates: true, idempotent: true });
+      const output = new File(destination, `wallpaper${extension}`);
+      await input.copy(output, { overwrite: true });
+      assets.wallpaper = { uri: output.uri };
+    }
+    const customized: DesktopTheme = { ...source, id: 'current-windows-settings', name: 'Current Windows settings', author: 'Panes98 User', description: 'Custom colors and desktop wallpaper.', installed: true, colors: { ...source.colors, ...customization.colors }, assets };
+    const next = [...installedThemes.filter((item) => item.id !== customized.id), customized];
+    setInstalledThemes(next); setTheme(customized);
+    await persist(next, customized.id);
+    return customized;
+  };
   const resetClassicTheme = async () => {
     setTheme(classicDesktopTheme);
     await persist(installedThemes, classicDesktopTheme.id);
   };
-  const value = { theme, installedThemes, ready, applyTheme, installTheme, resetClassicTheme };
+  const value = { theme, installedThemes, ready, applyTheme, installTheme, saveThemeAs, deleteTheme, customizeTheme, resetClassicTheme };
   return <DesktopThemeContext.Provider value={value}>{children}</DesktopThemeContext.Provider>;
 }
 

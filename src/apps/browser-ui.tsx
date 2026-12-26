@@ -28,6 +28,7 @@ type BrowserChromeProps = {
   canGoBack: boolean;
   canGoForward: boolean;
   onNavigate: (url: string) => void;
+  onAddressChange?: (value: string) => void;
   onBack: () => void;
   onForward: () => void;
   onStop: () => void;
@@ -52,11 +53,10 @@ function ToolButton({ symbol, icon, arrow, label, disabled, dense, onPress }: { 
   </SoundPressable>;
 }
 
-export function BrowserChrome({ language, address, loading, canGoBack, canGoForward, onNavigate, onBack, onForward, onStop, onRefresh, onHome, compact = false, tabs = [], activeTabId, onSelectTab, onCloseTab, onNewTab, children }: BrowserChromeProps) {
+export function BrowserChrome({ language, address, loading, canGoBack, canGoForward, onNavigate, onAddressChange, onBack, onForward, onStop, onRefresh, onHome, compact = false, tabs = [], activeTabId, onSelectTab, onCloseTab, onNewTab, children }: BrowserChromeProps) {
   const { width, height } = useWindowDimensions();
   const [chromeSize, setChromeSize] = useState({ width, height });
-  const [draft, setDraft] = useState(address);
-  const go = () => onNavigate(normalizeAddress(draft));
+  const go = () => onNavigate(normalizeAddress(address));
   const es = language === 'es';
   const dense = chromeSize.height < 520 || chromeSize.width < 720;
 
@@ -71,7 +71,7 @@ export function BrowserChrome({ language, address, loading, canGoBack, canGoForw
     </View>}
     <View style={[styles.addressRow, dense && styles.addressRowDense]}>
       <Text style={styles.addressLabel}>{es ? 'Dirección' : 'Address'}</Text>
-      <View style={styles.addressInset}><Text style={styles.pageIcon}>▧</Text><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} value={draft} onChangeText={setDraft} onFocus={() => setDraft(address)} onSubmitEditing={go} autoCapitalize="none" autoCorrect={false} keyboardType="url" returnKeyType="go" selectTextOnFocus style={styles.addressInput} /></View>
+      <View style={styles.addressInset}><Text style={styles.pageIcon}>▧</Text><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} value={address} onChangeText={(value) => onAddressChange?.(value)} onProxySubmitText={(value) => onNavigate(normalizeAddress(value))} onSubmitEditing={go} autoCapitalize="none" autoCorrect={false} keyboardType="default" returnKeyType="go" selectTextOnFocus style={styles.addressInput} /></View>
       <SoundPressable onPress={go} style={({ pressed }) => [styles.goButton, pressed && styles.toolPressed]}><NavArrow direction="forward" /><Text style={styles.goText}>{es ? 'Ir' : 'Go'}</Text></SoundPressable>
     </View>
     {!dense && !compact && <View style={styles.linksRow}><Text style={styles.linksLabel}>{es ? 'Vínculos' : 'Links'}</Text><Text style={styles.link}>Microsoft</Text><Text style={styles.link}>Windows Update</Text><Text style={styles.link}>Web</Text></View>}

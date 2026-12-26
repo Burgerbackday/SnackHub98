@@ -1,5 +1,6 @@
 import type { LocalChatMessage } from './local-llm';
 import { getAiEngineConfig } from './network-config';
+import { anomalySystemPrompt } from './burning-one-anomaly';
 
 export async function runMiniChat(input: {
   endpoint: string;
@@ -9,7 +10,10 @@ export async function runMiniChat(input: {
   imageUri?: string;
   systemPrompt?: string;
   onLoadProgress?: (progress: number) => void;
+  anomalyExposure?: number;
 }) {
+  const anomaly = anomalySystemPrompt(input.anomalyExposure ?? 0, input.language);
+  if (anomaly) input = { ...input, systemPrompt: [input.systemPrompt, anomaly].filter(Boolean).join('\n\n') };
   const general = getAiEngineConfig();
   if (general.mode === 'lan' && general.lanEndpoint) input = { ...input, endpoint: general.lanEndpoint };
   if (input.endpoint.startsWith('local://')) {
@@ -20,7 +24,7 @@ export async function runMiniChat(input: {
   if (input.imageUri) {
     const { runLanCompletion } = await import('./lan-llm');
     const recent = input.messages.slice(-8).map((message) => `${message.role.toUpperCase()}: ${message.content}`).join('\n');
-    return runLanCompletion({ system: input.language === 'es' ? 'Eres Mini GPT. Responde en español y analiza fielmente la imagen.' : 'You are Mini GPT. Answer in English and analyze the image faithfully.', prompt: recent, imageUri: input.imageUri, model: input.model, language: input.language });
+    return runLanCompletion({ system: [input.language === 'es' ? 'Eres Mini GPT. Responde en español y analiza fielmente la imagen.' : 'You are Mini GPT. Answer in English and analyze the image faithfully.', input.systemPrompt].filter(Boolean).join('\n\n'), prompt: recent, imageUri: input.imageUri, model: input.model, language: input.language });
   }
 
   let endpoint = input.endpoint.trim().replace(/\/$/, '');

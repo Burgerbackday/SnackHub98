@@ -76,6 +76,9 @@ const iconAssets: Record<AppId, ImageSourcePropType> = {
   'task-manager': require('../../assets/icons/win98/task-manager.png'),
   terminal: require('../../assets/icons/win98/ms-dos.png'),
   'burning-one': require('../../assets/icons/win98/files/warning.png'),
+  'awakening-boot-a': require('../../assets/icons/win98/ms-dos.png'),
+  'awakening-boot-b': require('../../assets/icons/win98/ms-dos.png'),
+  awakening: require('../../assets/icons/win98/ms-dos.png'),
   music: require('../../assets/icons/win98/media-player.png'),
   winamp: require('../../assets/icons/win98/winamp.png'),
   visualizers: require('../../assets/icons/win98/media-player.png'),
@@ -175,6 +178,18 @@ function initialFrame(width: number, height: number, offset = 0): Frame {
 }
 
 function initialAppFrame(id: AppId, width: number, height: number, offset = 0): Frame {
+  if (id === 'awakening-boot-a' || id === 'awakening-boot-b') {
+    const bootWidth = Math.max(MIN_WIDTH, Math.min(width - 24, 430));
+    const bootHeight = Math.max(MIN_HEIGHT, Math.min(height - TASKBAR - 30, 255));
+    const shifted = id === 'awakening-boot-b';
+    return { x: shifted ? Math.min(58, Math.max(8, width - bootWidth - 8)) : 12, y: shifted ? 42 : 12, width: bootWidth, height: bootHeight };
+  }
+  if (id === 'awakening') {
+    const usableHeight = Math.max(MIN_HEIGHT, height - TASKBAR - 12);
+    const frameWidth = Math.max(MIN_WIDTH, Math.min(width - 18, 620));
+    const frameHeight = Math.max(MIN_HEIGHT, Math.min(usableHeight, 430));
+    return { x: Math.max(8, (width - frameWidth) / 2), y: Math.max(8, (usableHeight - frameHeight) / 2), width: frameWidth, height: frameHeight };
+  }
   if (id === 'gas-wizard' || id === 'browser' || id === 'files' || id === 'files2' || id === 'files3' || id === 'network' || id === 'pdf' || id === 'spreadsheet' || id === 'mini-codex' || id === 'web-studio' || id === 'ocr-data' || id === 'visual-basic' || id === 'vb-runtime') {
     const usableHeight = Math.max(MIN_HEIGHT, height - TASKBAR - 12);
     const frameWidth = Math.max(MIN_WIDTH, Math.min(width - 18, 900));
@@ -386,30 +401,6 @@ function DesktopScreen() {
     setHelperOpen(false);
   }, [height, width]);
 
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    void activateWatchBridge();
-    const subscription = subscribeWatchActions((message) => {
-      const target: Partial<Record<string, AppId>> = {
-        'files.open': 'files',
-        'gpt.prompt': 'mini-gpt',
-        'terminal.command': 'terminal',
-        'council.start': 'conference',
-        'music.play': 'winamp',
-        'music.pause': 'winamp',
-        'music.stop': 'winamp',
-        'music.next': 'winamp',
-        'music.previous': 'winamp',
-      };
-      const app = target[message.action];
-      if (app) {
-        openApp(app);
-        if (message.action.startsWith('music.')) requestWinampRemoteAction(message.action as WinampRemoteAction);
-      }
-    });
-    return () => subscription.remove();
-  }, [openApp]);
-
   const desktopCellFor = useCallback((id: AppId, cells: Partial<Record<AppId, DesktopIconCell>>, bounds: { width: number; height: number }) => {
     const index = Math.max(0, desktopApps.findIndex((app) => app.id === id));
     const { columns, rows } = desktopGridDimensions(bounds.width, bounds.height);
@@ -470,6 +461,41 @@ function DesktopScreen() {
   }, [openApp, selectedDesktopApp]);
 
   const closeApp = useCallback((id: AppId) => { setOpened((items) => items.filter((item) => item.id !== id)); setOrder((items) => items.filter((item) => item !== id)); }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    void activateWatchBridge();
+    const subscription = subscribeWatchActions((message) => {
+      if (message.action === 'task.end') {
+        const processMap: Partial<Record<string, AppId>> = { 'WINAMP.EXE': 'winamp', 'CMD.EXE': 'terminal', 'NOTEPAD.EXE': 'notepad' };
+        const process = processMap[message.process ?? ''];
+        if (process) closeApp(process);
+        openApp('task-manager');
+        return;
+      }
+      const target: Partial<Record<string, AppId>> = {
+        'files.open': 'files',
+        'gpt.prompt': 'mini-gpt',
+        'terminal.command': 'terminal',
+        'council.start': 'conference',
+        'sync.now': 'files',
+        'task.refresh': 'task-manager',
+        'system.memory': 'system-version',
+        'system.reboot': 'task-manager',
+        'music.play': 'winamp',
+        'music.pause': 'winamp',
+        'music.stop': 'winamp',
+        'music.next': 'winamp',
+        'music.previous': 'winamp',
+      };
+      const app = target[message.action];
+      if (app) {
+        openApp(app);
+        if (message.action.startsWith('music.')) requestWinampRemoteAction(message.action as WinampRemoteAction);
+      }
+    });
+    return () => subscription.remove();
+  }, [closeApp, openApp]);
   const minimize = useCallback((id: AppId) => setOpened((items) => items.map((item) => item.id === id ? { ...item, minimized: true } : item)), []);
   const maximize = useCallback((id: AppId) => setFrames((items) => ({ ...items, [id]: { ...(items[id] ?? initialFrame(width, height)), maximized: !items[id]?.maximized } })), [height, width]);
   const cascadeWindows = () => {
@@ -694,7 +720,7 @@ function DesktopScreen() {
         const titleTexture = activeWindow ? theme.assets.titlebarActive : theme.assets.titlebarInactive;
         return <View key={id} pointerEvents={minimized ? 'none' : 'auto'} onTouchStart={() => focus(id)} style={[styles.window, themed.window, positioned, minimized && styles.windowParked, { zIndex: minimized ? -1 : 10 + order.indexOf(id), elevation: minimized ? 0 : 10 + order.indexOf(id) }]}>
           <LinearGradient {...responders[id].drag.panHandlers} colors={activeWindow ? [theme.colors.activeTitleStart, theme.colors.activeTitleEnd] : [theme.colors.inactiveTitleStart, theme.colors.inactiveTitleEnd]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.titleBar, themed.titleBar]}>{titleTexture && <Image source={titleTexture} resizeMode="stretch" style={StyleSheet.absoluteFill} />}<PixelIcon id={app.id} size={21} /><Text numberOfLines={1} style={[styles.windowTitle, themed.titleText]}>{copy.title}</Text><View style={styles.windowControls}><SoundPressable accessibilityLabel="Minimize" onPress={() => minimize(id)} style={[styles.control, themed.control]}><WindowGlyph kind="minimize" /></SoundPressable><SoundPressable accessibilityLabel={frame.maximized ? 'Restore' : 'Maximize'} onPress={() => maximize(id)} style={[styles.control, themed.control]}><WindowGlyph kind={frame.maximized ? 'restore' : 'maximize'} /></SoundPressable><SoundPressable accessibilityLabel="Close" onPress={() => closeApp(id)} style={[styles.control, themed.control]}><WindowGlyph kind="close" /></SoundPressable></View></LinearGradient>
-          {!['music', 'sound-recorder', 'vidcap', 'mini-codex', 'web-studio', 'mini-gpt', 'notepad', 'wordpad', 'burning-one'].includes(id) && !id.startsWith('files') && <View style={[styles.menuBar, themed.menu]}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Archivo' : 'File'}</Text><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Vista' : 'View'}</Text><SoundPressable onPress={() => setHelperOpen(true)}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Ayuda' : 'Help'}</Text></SoundPressable></View>}
+          {!['music', 'sound-recorder', 'vidcap', 'mini-codex', 'web-studio', 'mini-gpt', 'notepad', 'wordpad', 'burning-one', 'awakening-boot-a', 'awakening-boot-b', 'awakening'].includes(id) && !id.startsWith('files') && <View style={[styles.menuBar, themed.menu]}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Archivo' : 'File'}</Text><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Vista' : 'View'}</Text><SoundPressable onPress={() => setHelperOpen(true)}><Text style={[styles.menuItem, themed.text]}>{language === 'es' ? 'Ayuda' : 'Help'}</Text></SoundPressable></View>}
           <View style={[styles.windowBody, themed.windowBody]}>
             {llmWindowIds.has(id) && <View style={styles.powerNotice}><Image source={powerWarningIcon} style={styles.powerNoticeIcon} /><Text numberOfLines={2} style={styles.powerNoticeText}>{language === 'es' ? 'Rendimiento de IA: conecta el dispositivo a la corriente durante generaciones largas.' : 'AI performance: connect the device to power during long generations.'}</Text></View>}
             <View style={styles.windowAppContent}>{app.render(renderContext)}</View>

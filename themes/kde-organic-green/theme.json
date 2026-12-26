@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "id": "kde-organic-green-1999",
+  "name": "KDE Organic Green 1999",
+  "author": "Panes98",
+  "description": "A Panes98 interpretation of a late-1990s dark green KDE desktop skin.",
+  "colors": {
+    "desktop": "#050706",
+    "surface": "#405047",
+    "surfaceAlt": "#334139",
+    "field": "#101512",
+    "text": "#d1d8d0",
+    "mutedText": "#a2ada4",
+    "disabledText": "#748078",
+    "selection": "#6d3037",
+    "selectionText": "#ffffff",
+    "activeTitleStart": "#162b22",
+    "activeTitleEnd": "#465c50",
+    "inactiveTitleStart": "#29372f",
+    "inactiveTitleEnd": "#3b4941",
+    "titleText": "#c9f6cf",
+    "highlight": "#819087",
+    "light": "#65746b",
+    "shadow": "#26322c",
+    "darkShadow": "#0b110e",
+    "taskbar": "#35463e",
+    "menu": "#405047",
+    "startRail": "#18251f",
+    "terminalBackground": "#050806",
+    "terminalText": "#aeb9ad",
+    "terminalDim": "#657268",
+    "terminalAccent": "#89b892",
+    "terminalError": "#c96e72",
+    "terminalCursor": "#d7e1d6"
+  },
+  "metrics": {
+    "borderWidth": 2,
+    "titleBarHeight": 26,
+    "windowRadius": 0,
+    "controlRadius": 0
+  },
+  "assets": {
+    "titlebarActive": "images/chrome-texture.png",
+    "titlebarInactive": "images/chrome-texture.png",
+    "taskbar": "images/chrome-texture.png",
+    "startMenu": "images/chrome-texture.png"
+  }
+}

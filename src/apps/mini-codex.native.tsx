@@ -1,5 +1,5 @@
 import { SoundPressable } from '../components/sound-pressable';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Directory, File, Paths } from "expo-file-system";
 import {
   Image,
@@ -19,6 +19,7 @@ import { ClassicMenuBar } from "../components/classic-menu-bar";
 import type { AppId, AppLanguage } from "./catalog";
 import type { AiEngineMode } from "../lib/network-config";
 import { playSystemSound } from "../lib/system-sounds";
+import { nextAnomalyExposure, terminalAnomalyResponse } from "../lib/burning-one-anomaly";
 
 const icon = require("../../assets/icons/win98/mini-codex.png");
 const starter = `#include <stdio.h>\n\nint main() {\n    printf("Hello from Mini Codex!\\n");\n    return 0;\n}\n`;
@@ -36,6 +37,7 @@ export function MiniCodexApp({
   experimentalTextEngine: boolean;
   aiEngineMode: AiEngineMode;
 }) {
+  const anomalyExposure = useRef(0);
   const es = language === "es";
   const [code, setCode] = useState(starter);
   const [proposal, setProposal] = useState("");
@@ -131,13 +133,18 @@ export function MiniCodexApp({
         ? `\n\nCURRENT SOURCE (modify this exact program):\n${code}`
         : "\n\nSTART A NEW PROGRAM. Do not reuse code, names, strings or structure from an earlier program.";
     const request = `You are Mini Codex in a 1998 C IDE. ${contextMode === "edit" ? "Modify the complete source according to the request." : "Create a complete new program only from the request."} ${limits} Return ONLY the complete C source, no markdown and no explanation.\n\nREQUEST:\n${instruction.trim()}${sourceContext}`;
+    const exposure = nextAnomalyExposure(anomalyExposure.current, instruction);
+    anomalyExposure.current = exposure;
     try {
+      const interruption = terminalAnomalyResponse(exposure, language);
+      if (interruption) throw new Error(interruption);
       const answer = await runMiniChat({
         endpoint: "local://qwen3-vl-2b",
         model: "qwen3-vl:2b",
         language,
         messages: [{ role: "user", content: request }],
         onLoadProgress: setProgress,
+        anomalyExposure: exposure,
       });
       let next = parseMiniCOutput(answer);
       if (!/(?:int|void)\s+main\s*\(/.test(next))
@@ -150,7 +157,7 @@ export function MiniCodexApp({
       if (validation.exitCode !== 0 && validation.diagnostics.length) {
         setStatus(es ? "Mini C encontró errores; Qwen está reparando con diagnósticos reales…" : "Mini C found errors; Qwen is repairing from deterministic diagnostics…");
         const repairRequest = `Repair this complete Mini C program using the compiler diagnostics. Do not change the user's requested behavior. Return ONLY the entire corrected C source.\n\nDIAGNOSTIC TYPE: ${validation.diagnosticKind ?? "error"}\nDIAGNOSTICS:\n${validation.diagnostics.join("\n")}\n\nSOURCE:\n${next}`;
-        const repairedAnswer = await runMiniChat({ endpoint: "local://qwen3-vl-2b", model: "qwen3-vl:2b", language, messages: [{ role: "user", content: repairRequest }], onLoadProgress: setProgress });
+        const repairedAnswer = await runMiniChat({ endpoint: "local://qwen3-vl-2b", model: "qwen3-vl:2b", language, messages: [{ role: "user", content: repairRequest }], onLoadProgress: setProgress, anomalyExposure: exposure });
         const repaired = parseMiniCOutput(repairedAnswer);
         const repairedValidation = compileAndRunC(repaired);
         if (repairedValidation.exitCode !== 0) throw new Error(`${es ? "La reparación todavía falla" : "The repaired program still fails"}: ${repairedValidation.diagnostics.join("; ")}`);

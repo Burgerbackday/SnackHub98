@@ -11,6 +11,8 @@ import { ProxyTextInput } from '../lib/keyboard-proxy';
 import type { LocalChatMessage } from '../lib/local-llm';
 import type { AppId, AppLanguage } from './catalog';
 import { getLanEndpoint, subscribeLanEndpoint } from '../lib/network-config';
+import { useDesktopTheme } from '../theme/desktop-theme';
+import { anomalyPhaseResponse, markBurningOneDiscovered, nextAnomalyExposure } from '../lib/burning-one-anomaly';
 
 const developmentHost = Constants.expoConfig?.hostUri?.split(':')[0];
 const defaultEndpoint = process.env.EXPO_PUBLIC_CONFERENCE_URL || (Platform.OS === 'web' ? 'http://127.0.0.1:4174' : `http://${developmentHost || '127.0.0.1'}:4174`);
@@ -111,10 +113,12 @@ function parseTwoArguments(value: string) {
 }
 
 function ConsoleTool({ label, title, onPress }: { label: string; title: string; onPress?: () => void }) {
-  return <SoundPressable accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.consoleTool, pressed && styles.consoleToolPressed]}><Text style={styles.consoleToolText}>{label}</Text></SoundPressable>;
+  const { theme } = useDesktopTheme();
+  return <SoundPressable accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.consoleTool, { backgroundColor: theme.colors.surface, borderTopColor: pressed ? theme.colors.darkShadow : theme.colors.highlight, borderLeftColor: pressed ? theme.colors.darkShadow : theme.colors.highlight, borderRightColor: pressed ? theme.colors.highlight : theme.colors.darkShadow, borderBottomColor: pressed ? theme.colors.highlight : theme.colors.darkShadow }]}><Text style={[styles.consoleToolText, { color: theme.colors.text }]}>{label}</Text></SoundPressable>;
 }
 
 export function TerminalApp({ language, experimentalTextEngine, openApp }: { language: AppLanguage; experimentalTextEngine: boolean; openApp: (id: AppId) => void }) {
+  const { theme } = useDesktopTheme();
   const es = language === 'es';
   const scroll = useRef<ScrollView>(null);
   const inputRef = useRef<TextInput>(null);
@@ -127,6 +131,7 @@ export function TerminalApp({ language, experimentalTextEngine, openApp }: { lan
   const [path, setPath] = useState('C:\\');
   const [chatMode, setChatMode] = useState(false);
   const [chatHistory, setChatHistory] = useState<LocalChatMessage[]>([]);
+  const anomalyExposure = useRef(0);
   const [localEngine, setLocalEngine] = useState(Platform.OS !== 'web');
   const [endpoint, setEndpoint] = useState(getLanEndpoint() ?? defaultEndpoint);
   const [busy, setBusy] = useState(false);
@@ -151,6 +156,7 @@ export function TerminalApp({ language, experimentalTextEngine, openApp }: { lan
 
   const runDos = async (raw: string) => {
     if (raw.trim().toLowerCase().replace(/\s+/g, ' ') === 'the burning one') {
+      markBurningOneDiscovered();
       openApp('burning-one');
       return;
     }
@@ -301,12 +307,14 @@ export function TerminalApp({ language, experimentalTextEngine, openApp }: { lan
       return;
     }
     if (!chatMode) { append({ text: `${path}>${value}` }); await runDos(value); return; }
-    if (['exit', '/exit', 'quit'].includes(value.toLowerCase())) { append({ text: 'mini-gpt> exit' }, { text: es ? 'Volviendo a MS-DOS…' : 'Returning to MS-DOS…', tone: 'dim' }); setChatMode(false); return; }
-    if (value.toLowerCase() === '/clear') { setChatHistory([]); append({ text: es ? '[contexto de chat borrado]' : '[chat context cleared]', tone: 'dim' }); return; }
+    if (['exit', '/exit', 'quit'].includes(value.toLowerCase())) { anomalyExposure.current = 0; append({ text: 'mini-gpt> exit' }, { text: es ? 'Volviendo a MS-DOS…' : 'Returning to MS-DOS…', tone: 'dim' }); setChatMode(false); return; }
+    if (value.toLowerCase() === '/clear') { anomalyExposure.current = 0; setChatHistory([]); append({ text: es ? '[contexto de chat borrado]' : '[chat context cleared]', tone: 'dim' }); return; }
     append({ text: `you> ${value}` });
     const next = [...chatHistory, { role: 'user' as const, content: value }]; setChatHistory(next); setBusy(true);
     try {
-      const answer = await runMiniChat({ endpoint: localEngine ? 'local://qwen3-vl-2b' : endpoint, model: 'qwen3-vl:2b', language, messages: next });
+      const exposure = nextAnomalyExposure(anomalyExposure.current, value);
+      anomalyExposure.current = exposure;
+      const answer = anomalyPhaseResponse(exposure, language) ?? await runMiniChat({ endpoint: localEngine ? 'local://qwen3-vl-2b' : endpoint, model: 'qwen3-vl:2b', language, messages: next, anomalyExposure: exposure });
       const reply = answer || (es ? 'No pude generar una respuesta.' : 'I could not generate a response.');
       setChatHistory((items) => [...items, { role: 'assistant', content: reply }]); append({ text: `mini-gpt> ${reply}`, tone: 'ai' });
     } catch (error) { append({ text: `ERROR: ${error instanceof Error ? error.message : String(error)}`, tone: 'error' }); }
@@ -320,22 +328,22 @@ export function TerminalApp({ language, experimentalTextEngine, openApp }: { lan
     setTimeout(() => { scroll.current?.scrollToEnd({ animated: true }); inputRef.current?.focus(); }, 40);
   }, [pendingC]);
 
-  return <View style={styles.root}>
-    <View style={styles.consoleToolbar}>
-      <SoundPressable onPress={() => setLargeFont((value) => !value)} style={({ pressed }) => [styles.fontPicker, pressed && styles.consoleToolPressed]}><Text style={styles.fontPickerText}>{largeFont ? '10 x 18' : '8 x 12'}</Text><View style={styles.pickerArrow}><View style={styles.pickerTriangle} /></View></SoundPressable>
-      <View style={styles.toolbarDivider} />
+  return <View style={[styles.root, { backgroundColor: theme.colors.surface }]}>
+    <View style={[styles.consoleToolbar, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.highlight, borderBottomColor: theme.colors.shadow }]}>
+      <SoundPressable onPress={() => setLargeFont((value) => !value)} style={({ pressed }) => [styles.fontPicker, { backgroundColor: theme.colors.field, borderTopColor: pressed ? theme.colors.darkShadow : theme.colors.highlight, borderLeftColor: pressed ? theme.colors.darkShadow : theme.colors.highlight, borderRightColor: pressed ? theme.colors.highlight : theme.colors.darkShadow, borderBottomColor: pressed ? theme.colors.highlight : theme.colors.darkShadow }]}><Text style={[styles.fontPickerText, { color: theme.colors.text }]}>{largeFont ? '10 x 18' : '8 x 12'}</Text><View style={[styles.pickerArrow, { backgroundColor: theme.colors.surface, borderLeftColor: theme.colors.shadow }]}><View style={[styles.pickerTriangle, { borderTopColor: theme.colors.text }]} /></View></SoundPressable>
+      <View style={[styles.toolbarDivider, { borderLeftColor: theme.colors.shadow, borderRightColor: theme.colors.highlight }]} />
       <ConsoleTool label="▦" title={es ? 'Marcar texto' : 'Mark text'} />
       <ConsoleTool label="▧" title={es ? 'Copiar' : 'Copy'} />
       <ConsoleTool label="▣" title={es ? 'Pegar' : 'Paste'} />
-      <View style={styles.toolbarDivider} />
+      <View style={[styles.toolbarDivider, { borderLeftColor: theme.colors.shadow, borderRightColor: theme.colors.highlight }]} />
       <ConsoleTool label="✥" title={es ? 'Pantalla completa' : 'Full screen'} />
       <ConsoleTool label="▤" title={es ? 'Propiedades' : 'Properties'} />
       <ConsoleTool label="A" title={es ? 'Cambiar fuente' : 'Change font'} onPress={() => setLargeFont((value) => !value)} />
     </View>
-    <SoundPressable style={styles.consoleWell} onPress={() => inputRef.current?.focus()}>
-      <ScrollView ref={scroll} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" style={styles.output} contentContainerStyle={styles.outputContent}>{lines.map((line) => <Text key={line.id} selectable style={[styles.line, consoleType, line.tone === 'dim' && styles.dim, line.tone === 'ai' && styles.ai, line.tone === 'error' && styles.error]}>{line.text || ' '}</Text>)}{busy && <Text style={[styles.line, consoleType, styles.ai]}>mini-gpt&gt; {es ? 'pensando' : 'thinking'}<Text style={styles.cursor}>_</Text></Text>}</ScrollView>
-      {pendingC && <View style={styles.inputNotice}><Text style={[styles.inputNoticeText, consoleType]}>{es ? `El programa espera: ${pendingC.request}` : `Program input: ${pendingC.request}`}</Text></View>}
-      <View style={[styles.commandRow, pendingC && styles.commandRowWaiting]}><Text style={[styles.prompt, consoleType, chatMode && styles.ai, pendingC && styles.inputPrompt]}>{pendingC ? `scanf(${pendingC.request})> ` : chatMode ? 'mini-gpt> ' : `${path}>`}</Text><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} ref={inputRef} value={draft} onChangeText={setDraft} onProxySubmitText={(value) => void submit(value)} onSubmitEditing={() => void submit()} editable={!busy} autoCapitalize="none" autoCorrect={false} returnKeyType="send" blurOnSubmit={false} style={[styles.input, consoleType]} /></View>
+    <SoundPressable style={[styles.consoleWell, { backgroundColor: theme.colors.terminalBackground, borderTopColor: theme.colors.darkShadow, borderLeftColor: theme.colors.darkShadow, borderRightColor: theme.colors.highlight, borderBottomColor: theme.colors.highlight }]} onPress={() => inputRef.current?.focus()}>
+      <ScrollView ref={scroll} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" style={[styles.output, { backgroundColor: theme.colors.terminalBackground }]} contentContainerStyle={styles.outputContent}>{lines.map((line) => <Text key={line.id} selectable style={[styles.line, consoleType, { color: theme.colors.terminalText }, line.tone === 'dim' && { color: theme.colors.terminalDim }, line.tone === 'ai' && { color: theme.colors.terminalAccent }, line.tone === 'error' && { color: theme.colors.terminalError }]}>{line.text || ' '}</Text>)}{busy && <Text style={[styles.line, consoleType, { color: theme.colors.terminalAccent }]}>mini-gpt&gt; {es ? 'pensando' : 'thinking'}<Text style={[styles.cursor, { color: theme.colors.terminalCursor }]}>_</Text></Text>}</ScrollView>
+      {pendingC && <View style={[styles.inputNotice, { backgroundColor: theme.colors.terminalBackground, borderTopColor: theme.colors.terminalAccent }]}><Text style={[styles.inputNoticeText, consoleType, { color: theme.colors.terminalAccent }]}>{es ? `El programa espera: ${pendingC.request}` : `Program input: ${pendingC.request}`}</Text></View>}
+      <View style={[styles.commandRow, { backgroundColor: theme.colors.terminalBackground }, pendingC && styles.commandRowWaiting, pendingC && { borderTopColor: theme.colors.terminalAccent }]}><Text style={[styles.prompt, consoleType, { color: theme.colors.terminalText }, (chatMode || pendingC) && { color: theme.colors.terminalAccent }]}>{pendingC ? `scanf(${pendingC.request})> ` : chatMode ? 'mini-gpt> ' : `${path}>`}</Text><ProxyTextInput inputAccessoryViewID={IOS_KEYBOARD_ACCESSORY_ID} ref={inputRef} value={draft} onChangeText={setDraft} onProxySubmitText={(value) => void submit(value)} onSubmitEditing={() => void submit()} editable={!busy} autoCapitalize="none" autoCorrect={false} returnKeyType="send" blurOnSubmit={false} selectionColor={theme.colors.terminalAccent} style={[styles.input, consoleType, { color: theme.colors.terminalText }]} /></View>
     </SoundPressable>
   </View>;
 }
