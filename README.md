@@ -8,6 +8,30 @@ Its companion legacy edition, **Panes98 FS**, is a native Swift/UIKit backport f
 
 ---
 
+## Introducing PanesNT Terminal Server
+
+**PanesNT Terminal Server** brings the Panes desktop experience to the Mac as a native **SwiftUI application for macOS 13 and later**. It is designed to turn a Mac running Ollama into a local AI server for Panes98 Plus! and Panes98 FS, with inference and model memory remaining on the host Mac rather than on the mobile clients.
+
+- **Classic NT-inspired desktop**: Multi-window workspace, Start Menu, taskbar, Control Panel, and retro system icons.
+- **LLM Server Setup Wizard**: Check Ollama, select an installed model, and start the Panes bridge.
+- **Network Neighborhood**: Inspect local and remote services, with Bonjour discovery for compatible Panes clients.
+- **Response Service Manager**: Monitor inference requests, selected models, response status, and generated output.
+- **Local AI bridge**: Routes chat, text generation, and Decision Council requests to Ollama over the LAN.
+
+PanesNT is a development preview intended for trusted local networks, not a public internet-facing service. It is the next step toward a connected Panes ecosystem spanning modern iPhones, legacy iOS devices, Apple Watch, and macOS.
+
+---
+
+## Latest Theme Engine & Desktop Modes
+
+- **Enhanced Central Theme Engine**: A shared, persisted theme controls window chrome, application controls, title bars, menus, Start Menu, Taskbar, desktop wallpaper, and MS-DOS colors. Mode-specific palettes, metrics, image assets, and wider application coverage extend the existing customization system. Alongside custom .p98theme packages and JSON manifests, original Windows 98/XP .theme files can be imported, including supported colors and wallpaper references. Raw .msstyles binaries are not executed or loaded.
+- **PanesXP Professional**: A built-in alternative desktop mode within Panes98 Plus!, inspired by Windows XP's Luna blue interface. It introduces rounder window frames, XP-style controls, a redesigned Start Menu and Taskbar, and a distinct wallpaper while retaining the Plus! applications and underlying desktop environment. Users can switch back to the classic Panes98 mode.
+- **Panes CE themes**: Ten selectable palettes for Apple Watch: Classic CE 1.0, Standard Windows CE, Pocket PC 2002, Matrix Green, Terminal Amber, High Contrast, Plum, Brick, Rose, and Teal. Browse with the Digital Crown, preview color swatches, and apply the theme through Control Panel → Display.
+
+> **Development preview:** These latest features are under active development and may be ahead of the source currently published in this repository. A new downloadable release has not yet been announced.
+
+---
+
 ## AI Engine Architecture
 
 Every LLM-powered application in Panes98 Plus! can run **completely offline on iOS** or connect to an external **LAN / Ollama** server:
