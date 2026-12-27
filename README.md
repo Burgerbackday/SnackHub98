@@ -57,7 +57,8 @@ PanesNT is a development preview intended for trusted local networks, not a publ
 Every LLM-powered application in Panes98 Plus! can run **completely offline on iOS** or connect to an external **LAN / Ollama** server:
 - **Standard & Vision Engine**: `Qwen3-VL 2B` (multimodal text + image understanding via `llama.rn`).
 - **Experimental Text Engine**: `Qwen2.5 3B` (optional text-only engine toggled in **Control Panel → System**).
-- **LAN / Remote Mode**: Configured via **Control Panel → AI Engine Wizard** or **Network Neighborhood**, routing requests to a Mac/PC wrapper or Ollama instance on your local network.
+- **PanesNT Terminal Server (Primary LLM Server)**: The dedicated macOS server for the Panes family, designed to run larger and more capable models through Ollama when mobile hardware cannot accommodate them. Inference and model memory stay on the host Mac, while Panes98 Plus! and Panes98 FS send requests over the local network. Available model sizes depend on the host hardware and installed models.
+- **LAN / Remote Mode**: Configured via **Control Panel → AI Engine Wizard** or **Network Neighborhood**. Connect to [PanesNT Terminal Server](#introducing-panesnt-terminal-server) as the primary remote inference host, or use a compatible Mac/PC wrapper or Ollama instance on your local network.
 - **Memory Management**: **Task Manager** lets you halt active generations and unload local models from RAM at any time.
 
 ---
