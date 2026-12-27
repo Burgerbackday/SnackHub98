@@ -8,6 +8,26 @@ Its companion legacy edition, **Panes98 FS**, is a native Swift/UIKit backport f
 
 ---
 
+## Copyright, Trademarks & Credits
+
+**Panes98 is an independent, unofficial retro-computing tribute project.** It recreates aspects of classic desktop and handheld interfaces in native and cross-platform applications. It is not a Microsoft Windows operating system, an official Microsoft product, or a distribution of Microsoft Windows. The project is not affiliated with, sponsored by, or endorsed by Microsoft or the other rights holders mentioned below.
+
+### Origins of the Panes family
+
+- **Panes98 Plus!** draws inspiration from Microsoft Windows 98 and Microsoft Plus! 98, including the classic desktop, customization features, and late-1990s Windows aesthetic.
+- **Panes98 FS (First Edition)** is a lightweight edition inspired by the original Windows 98 release, adapted for older iOS hardware.
+- **PanesXP Professional** is inspired by Microsoft Windows XP Professional and its Luna visual style, reimagined as an alternative desktop mode of Panes98 Plus!.
+- **Panes CE** pays tribute to Microsoft Windows CE, including its early handheld desktop interfaces and the Pocket PC 2002 experience, adapted for Apple Watch.
+- **PanesNT Terminal Server** draws inspiration from Microsoft Windows NT Server 4.0, Terminal Server Edition, reinterpreting its workstation and server-management aesthetic as a native macOS front end for local AI services.
+
+The project also references classic Microsoft applications and technologies such as MS-DOS, Windows Media Player, Internet Explorer, Microsoft Excel, WordPad, Notepad, Outlook Express, Pocket Outlook, ActiveSync, Visual Basic, and familiar Windows accessories and games. Additional inspirations and technology references include Winamp (originally developed by Nullsoft), Sony Handycam, Apple's iOS, macOS, watchOS, Apple Watch and Apple Music, OpenAI's ChatGPT and Codex, Qwen, and Ollama.
+
+All third-party names, trademarks, logos, illustrations, icons, fonts, sounds, wallpapers, skins, and other copyrighted material remain the property of their respective rights holders. Panes98 does not claim ownership of these materials. Original project code and artwork are distinct from third-party material; any third-party components remain subject to their own applicable licenses and permissions.
+
+This acknowledgment does not grant or imply permission to use or redistribute third-party material, constitute a license, or provide an exemption from copyright or trademark law. For information about Microsoft's intellectual property, see its [Trademark and Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks) and [Copyright Permissions](https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions).
+
+---
+
 ## Introducing PanesNT Terminal Server
 
 **PanesNT Terminal Server** brings the Panes desktop experience to the Mac as a native **SwiftUI application for macOS 13 and later**. It is designed to turn a Mac running Ollama into a local AI server for Panes98 Plus! and Panes98 FS, with inference and model memory remaining on the host Mac rather than on the mobile clients.
