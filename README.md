@@ -18,6 +18,37 @@ Our work treats computing history as a living design language: familiar interfac
 
 Development includes authenticated LAN and peer-to-peer connectivity; Bluetooth fallback remains experimental and requires device validation. The source and technical reference below describe the published snapshot; newer work may not yet be available in this repository.
 
+## What's New?
+
+> **Development Preview · January 2027**  
+> The following notes describe our ongoing development work. They do not represent a new public release; the repository still contains its previously published source snapshot.
+
+### Panes CE · A new handheld experience
+- A new Pocket PC-inspired mode, **Panes CE Mobile 2003**, draws on Windows Mobile 2003 Second Edition with a dedicated Today screen, top-aligned Start menu, and navigation designed for Apple Watch and the Digital Crown.
+- Notes, local Outlook tasks, Calculator, and Timer have been adapted to the mobile shell while preserving shared data and the original Classic mode.
+- Classic CE 1.0 now brings its monochrome LCD aesthetic to icons, windows, menus, and graphics rather than only its palette.
+- A development build has been signed and installed directly on a physical Apple Watch. Companion installation preflight checks and a new Panes CE diagnostics panel for Plus! and Professional are intended to make development installation and connectivity troubleshooting more reliable.
+- A Media Player experience inspired by Windows Media Player 10 Mobile is in development; Classic retains Pocket Winamp.
+
+### Panes98 Plus! and PanesXP Professional
+- Continued refinement of the Classic and Luna desktops, including Explorer, Control Panel, desktop shortcuts and folders, appearance settings, typography, media, productivity tools, and mode-specific application design.
+- Native photo import alongside the existing iOS Files workflow, and improved assistance and project orchestration through HUB Helper and I Remain.
+- Handycam's analog VHS pipeline has been reworked to better reflect composite signal behavior and reduce unnecessary rendering overhead. Device-level visual and recording tests remain part of validation.
+
+### Panes Notification Service
+- A shared notification system is now on our development roadmap, with two distinct historical presentations: system-tray status and classic alerts for Plus!, and XP-style notification balloons for Professional.
+- The architecture will prioritize useful events from Panes applications, theme compatibility, and optional native iOS reminders without recreating a modern notification center or claiming access to other apps' alerts.
+
+### Panes98 FS and PanesXP Starter Edition
+- The faithful native port of the Professional desktop and theme structure continues for iOS 12-era devices.
+- Starter's shell, Explorer, Control Panel, file selection, text and PDF tools, browser foundations, and multimedia have been developed in successive stages, with memory-conscious adaptations for older hardware. Remaining applications and device validation are still in progress.
+
+### PanesNT and connectivity
+- Continued development of authenticated LAN and Wi-Fi peer-to-peer connectivity across the family, including explicit endpoint trust and controlled remote requests.
+- Bluetooth fallback remains experimental: authenticated transport has been exercised in simulated tests, not yet validated as a production connection on physical devices.
+
+Our contributors continue to work alongside Root toward interfaces that feel historically recognizable and remain useful today. No new source update or downloadable release is being published with this development preview.
+
 ---
 
 # Panes98 Plus!
