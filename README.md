@@ -1,3 +1,25 @@
+# Panes Studio · The Panes Family
+
+> Structure as ritual. Memory as an interface.
+
+Panes98 is the flagship project of [Panes Studio](https://github.com/PanesStudio), an independent software studio led by [Root (BurgerBackday)](https://github.com/Burgerbackday), its founder, creative director and official representative, alongside our contributors.
+
+Our work treats computing history as a living design language: familiar interfaces, thoughtful tools, and a place for both modern and older devices. Explore the [studio's artistic and technical vision](https://github.com/PanesStudio) for the complete family.
+
+## The family in development
+
+- **Panes98 Plus!** — our modern, extensible mobile desktop, with native media tools and local/remote AI capabilities.
+- **PanesXP Professional** — a dedicated XP-inspired desktop mode within Plus!, with theme-driven Luna interfaces and reworked applications.
+- **Panes98 FS (First Edition)** — a native Swift/UIKit edition for older iPhones, designed around iOS 12 and constrained device memory.
+- **PanesXP Starter Edition** — the faithful port of the Professional desktop and theme architecture to FS, under active development.
+- **Panes CE** — the Apple Watch companion, inspired by classic handheld computing.
+- **PanesNT Terminal Server** — the native macOS inference host for the Panes ecosystem, designed to lend computing power to other editions.
+- **PanesVista Ultimate** — a future Aero-inspired design direction, not yet released.
+
+Development includes authenticated LAN and peer-to-peer connectivity; Bluetooth fallback remains experimental and requires device validation. The source and technical reference below describe the published snapshot; newer work may not yet be available in this repository.
+
+---
+
 # Panes98 Plus!
 
 > Full modern edition of the Panes98 family.
